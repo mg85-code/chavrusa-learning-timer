@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Chavrusa Learning Timer — Public</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f4efe4;
+        --panel: #fffdf7;
+        --panel-2: #ece5d3;
+        --ink: #22301f;
+        --ink-soft: #55624f;
+        --line: #d8cfb6;
+        --green: #1e5631;
+        --green-deep: #143d22;
+        --gold: #a97b1e;
+        --gold-soft: #f0e3bd;
+        --red: #8f1d1d;
+        --red-deep: #5f1010;
+        --red-bright: #c0392b;
+        --shadow: 0 2px 10px rgba(34, 48, 31, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131713;
+          --panel: #1d241d;
+          --panel-2: #262e26;
+          --ink: #ece7d8;
+          --ink-soft: #a9b3a2;
+          --line: #3a4438;
+          --green: #3f9e63;
+          --green-deep: #2c7a49;
+          --gold: #d9ab4a;
+          --gold-soft: #3a3220;
+          --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input, textarea { font: inherit; }
+      button { min-height: 3rem; cursor: pointer; }
+      input[type="time"] { min-height: 3rem; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 18px 56px; }
+
+      header.top { text-align: center; padding: 10px 0 4px; }
+      header.top h1 {
+        font-family: "Spectral", Georgia, serif;
+        font-weight: 700; font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+        margin: 0 0 4px; letter-spacing: .01em;
+      }
+      header.top .sub { color: var(--ink-soft); font-size: 1rem; margin: 0; }
+      header.top .sub strong { color: var(--ink); font-weight: 600; }
+      header.top .nowclock {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        color: var(--ink-soft); font-size: .95rem; margin: 6px 0 0;
+      }
+      header.top .wakestate {
+        color: var(--ink-soft); font-size: .88rem; margin: 5px 0 0;
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+      }
+      header.top .wakestate .dot {
+        width: 9px; height: 9px; border-radius: 50%;
+        background: var(--ink-soft); opacity: .45; flex: 0 0 auto;
+      }
+      header.top .wakestate.on .dot { background: var(--green); opacity: 1; }
+      @media (prefers-color-scheme: dark) { header.top .wakestate.on .dot { background: #6fce8f; } }
+      .rule { height: 3px; background: var(--gold); border-radius: 2px; margin: 16px auto 22px; max-width: 220px; opacity: .85; }
+
+      section.card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      section.card h2 {
+        font-family: "Spectral", Georgia, serif;
+        font-size: 1.25rem; font-weight: 600; margin: 0 0 4px;
+      }
+      section.card h3 {
+        font-family: "Spectral", Georgia, serif;
+        font-size: 1.08rem; font-weight: 600; margin: 20px 0 8px;
+      }
+      section.card p.hint { color: var(--ink-soft); margin: 0 0 14px; font-size: .95rem; }
+      .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .card-head h2 { margin-bottom: 0; }
+
+      /* Sample mode */
+      .sample-row {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        margin-bottom: 18px;
+      }
+      .sample-row p { margin: 0; color: var(--ink-soft); font-size: .98rem; flex: 1 1 260px; }
+      .sample-banner {
+        border: 2px solid var(--gold); background: var(--gold-soft);
+        border-radius: 14px; padding: 14px 18px; margin-bottom: 18px;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .sample-banner p { margin: 0; font-size: 1rem; flex: 1 1 280px; }
+
+      /* Viewing a past day */
+      .view-bar {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 14px; margin-bottom: 18px; font-size: 1rem;
+      }
+
+      /* Learners' names */
+      .names-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 560px) { .names-grid { grid-template-columns: 1fr; } }
+      .name-field label { display: block; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+      .name-field input[type="text"] {
+        width: 100%; min-height: 3rem; padding: 10px 12px;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--panel); color: var(--ink); font-size: 1.05rem;
+      }
+      .names-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+      .names-msg { color: var(--ink-soft); font-size: .92rem; margin: 10px 0 0; min-height: 1.2em; }
+
+      .arrivals { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 560px) { .arrivals { grid-template-columns: 1fr; } }
+      .person {
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .person .name {
+        font-family: "Spectral", Georgia, serif;
+        font-size: 1.3rem; font-weight: 700; margin-bottom: 2px;
+      }
+      .person .status { min-height: 1.5em; color: var(--ink-soft); font-size: .95rem; margin-bottom: 12px; }
+      .person .status b { color: var(--ink); }
+      .late { color: var(--red-bright); font-weight: 600; }
+      .ontime { color: var(--green); font-weight: 600; }
+      @media (prefers-color-scheme: dark) { .ontime { color: #6fce8f; } }
+
+      .btn {
+        border: none; border-radius: 10px;
+        padding: 12px 18px; font-weight: 600; font-size: 1rem;
+        background: var(--green); color: #fff;
+        transition: background .15s ease, transform .05s ease;
+      }
+      .btn:active { transform: scale(.98); }
+      .btn:hover { background: var(--green-deep); }
+      .btn.gold { background: var(--gold); color: #1d1a08; }
+      .btn.gold:hover { background: #c08f27; }
+      .btn.ghost {
+        background: transparent; color: var(--ink);
+        border: 1.5px solid var(--line);
+      }
+      .btn.ghost:hover { background: var(--panel-2); }
+      .btn.danger { background: var(--red); color: #fff; }
+      .btn.danger:hover { background: var(--red-deep); }
+      .btn.small { min-height: 2.4rem; padding: 7px 13px; font-size: .92rem; }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn.big { font-size: 1.2rem; padding: 18px 24px; width: 100%; border-radius: 12px; }
+
+      .time-row { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; flex-wrap: wrap; }
+      .time-row input[type="time"] {
+        flex: 1 1 130px; padding: 8px 10px;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--panel); color: var(--ink); font-size: 1.05rem;
+      }
+      .time-row .btn { flex: 0 0 auto; }
+      .now-btn { width: 100%; }
+
+      .start-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      .start-row .grow { flex: 1 1 220px; }
+      .start-state { font-size: 1.05rem; }
+      .start-state b { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+      .stat {
+        background: var(--panel-2); border: 1px solid var(--line);
+        border-radius: 10px; padding: 14px 12px; text-align: center;
+      }
+      .stat .label { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+      .stat .value { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: clamp(1.3rem, 3.4vw, 1.7rem); font-weight: 700; }
+      .stat .sub { font-size: .85rem; color: var(--ink-soft); margin-top: 4px; font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 400; }
+      .stat .value.wasted { color: var(--red-bright); }
+      .stat .value.learn { color: var(--green); }
+      @media (prefers-color-scheme: dark) { .stat .value.learn { color: #6fce8f; } }
+
+      .seder-clock { text-align: center; margin: 4px 0 14px; }
+      .seder-clock .big {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: clamp(2.2rem, 7vw, 3.2rem); font-weight: 700; line-height: 1.1;
+      }
+      .seder-clock .cap { color: var(--ink-soft); font-size: .95rem; }
+
+      .window-bar { max-width: 560px; margin: 0 auto 16px; }
+      .window-bar .track {
+        position: relative; height: 12px; border-radius: 6px;
+        background: var(--panel-2); border: 1px solid var(--line); overflow: hidden;
+      }
+      .window-bar .elapsed { position: absolute; top: 0; bottom: 0; left: 0; background: var(--green); opacity: .8; }
+      .window-bar .waste { position: absolute; top: 0; bottom: 0; background: var(--red-bright); }
+      .window-bar .ends { display: flex; justify-content: space-between; font-size: .78rem; color: var(--ink-soft); margin-top: 4px; }
+
+      .btn.distract {
+        background: var(--red); color: #fff;
+        font-size: 1.35rem; padding: 22px 24px; width: 100%; border-radius: 12px;
+      }
+      .btn.distract:hover { background: var(--red-deep); }
+
+      .dist-list { list-style: none; margin: 12px 0 0; padding: 0; }
+      .dist-list li {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        padding: 8px 2px; border-top: 1px solid var(--line); font-size: .98rem;
+      }
+      .dist-list .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .dist-list .right { display: flex; align-items: center; gap: 8px; }
+
+      .end-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .end-row .btn { flex: 1 1 200px; }
+      .end-row .btn.small { flex: 0 0 auto; }
+      .confirm-text { font-size: 1rem; flex: 1 1 220px; }
+
+      /* ---------- Progress ---------- */
+      .week-row {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 4px 22px; padding: 12px 2px; border-top: 1px solid var(--line);
+      }
+      .week-row .wlabel { font-weight: 600; }
+      .week-row .wdays { color: var(--ink-soft); font-size: .88rem; }
+      .week-row .wnums { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .98rem; }
+      .week-row .wnums .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; }
+      .week-row .verdict-line { flex: 1 1 100%; font-size: .92rem; }
+      @media (min-width: 700px) { .week-row .verdict-line { flex: 0 1 auto; text-align: right; } }
+      .good { color: var(--green); font-weight: 600; }
+      @media (prefers-color-scheme: dark) { .good { color: #6fce8f; } }
+      .bad { color: var(--red-bright); font-weight: 600; }
+
+      .hist-list { list-style: none; margin: 0; padding: 0; }
+      .hist-list li { border-top: 1px solid var(--line); }
+      .hist-list button.hist {
+        width: 100%; background: none; border: none; color: var(--ink); text-align: left;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 4px 20px; padding: 12px 2px; min-height: 0;
+      }
+      .hist-list button.hist:hover { background: var(--panel-2); }
+      .hist-list .hdate { font-weight: 600; font-size: 1rem; }
+      .hist-list .hsub { color: var(--ink-soft); font-size: .88rem; }
+      .hist-list .hnums { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .98rem; align-items: center; }
+      .hist-list .hnums .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; }
+      .focusbar { width: 110px; height: 8px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+      .focusbar span { display: block; height: 100%; background: var(--green); }
+      @media (max-width: 560px) { .focusbar { display: none; } }
+      .hist-note { padding: 0 2px 10px; color: var(--ink-soft); font-style: italic; font-size: .92rem; }
+      .empty-note { color: var(--ink-soft); font-size: 1rem; padding: 14px 0 4px; margin: 0; }
+
+      /* ---------- Distraction overlay ---------- */
+      #distractOverlay {
+        position: fixed; inset: 0; z-index: 50;
+        background: radial-gradient(120% 120% at 50% 30%, #a02318 0%, var(--red-deep) 62%, #420a0a 100%);
+        color: #fff;
+        display: none;
+        flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 24px;
+      }
+      #distractOverlay.on { display: flex; }
+      #distractOverlay .off-label {
+        font-family: "Spectral", Georgia, serif;
+        font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 600; letter-spacing: .04em;
+        text-transform: uppercase; opacity: .92;
+      }
+      #distractOverlay .giant {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: clamp(4.2rem, 17vw, 11rem); font-weight: 700; line-height: 1.05;
+        margin: 10px 0 6px; text-shadow: 0 4px 30px rgba(0,0,0,.35);
+        font-variant-numeric: tabular-nums;
+      }
+      #distractOverlay .total { font-size: clamp(1rem, 3vw, 1.3rem); opacity: .9; margin-bottom: 34px; }
+      #distractOverlay .total b { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      #backBtn {
+        background: #fff; color: var(--red-deep);
+        font-size: clamp(1.2rem, 3.5vw, 1.6rem); font-weight: 700;
+        padding: 20px 44px; border-radius: 14px; border: none; min-height: 4rem;
+        box-shadow: 0 6px 24px rgba(0,0,0,.35);
+      }
+      #backBtn:active { transform: scale(.98); }
+      @media (prefers-reduced-motion: no-preference) {
+        #distractOverlay.on .giant { animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .82; } }
+      }
+
+      /* ---------- Summary ---------- */
+      #summaryCard { display: none; }
+      #summaryCard.on { display: block; }
+      .sum-table {
+        width: 100%; border-collapse: separate; border-spacing: 0;
+        border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+        margin: 12px 0 6px; background: var(--panel);
+      }
+      .sum-table th, .sum-table td {
+        padding: 11px 16px; font-size: 1.02rem; vertical-align: middle;
+      }
+      .sum-table th {
+        text-align: left; font-weight: 500; color: var(--ink-soft);
+        font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .sum-table td {
+        text-align: right; font-weight: 700;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.08rem;
+      }
+      .sum-table td .late, .sum-table td .ontime {
+        font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: .9rem;
+      }
+      .sum-table tr + tr th, .sum-table tr + tr td { border-top: 1px solid var(--line); }
+      .sum-table tr.row-learn th, .sum-table tr.row-learn td { background: rgba(30, 86, 49, .08); }
+      .sum-table tr.row-learn td { color: var(--green); font-size: 1.25rem; }
+      .sum-table tr.row-waste td { color: var(--red-bright); }
+      .sum-table tr.row-focus th, .sum-table tr.row-focus td { background: var(--gold-soft); }
+      .sum-table tr.row-focus td { font-size: 1.25rem; }
+      @media (prefers-color-scheme: dark) {
+        .sum-table tr.row-learn th, .sum-table tr.row-learn td { background: rgba(63, 158, 99, .14); }
+        .sum-table tr.row-learn td { color: #6fce8f; }
+      }
+      .verdict {
+        font-family: "Spectral", Georgia, serif; font-size: 1.15rem;
+        background: var(--gold-soft); border-radius: 10px; padding: 14px 16px; margin: 16px 0;
+      }
+      textarea {
+        width: 100%; min-height: 84px; resize: vertical;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--panel); color: var(--ink); padding: 12px; font-size: 1rem;
+      }
+      .fineprint { color: var(--ink-soft); font-size: .85rem; text-align: center; margin-top: 20px; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="mainWrap">
+      <header class="top">
+        <h1>Chavrusa Learning Timer</h1>
+        <p class="sub"><strong id="headerNames">First learner &amp; Second learner</strong> · Halacha seder · <span id="todayLine">11:00 AM – 2:00 PM</span></p>
+        <p class="nowclock" id="nowClock"></p>
+        <p class="wakestate" id="wakeState"><span class="dot" aria-hidden="true"></span><span id="wakeStateText">Keeping the screen on…</span></p>
+        <div class="rule"></div>
+      </header>
+
+      <!-- Sample mode -->
+      <div class="sample-row" id="sampleRow">
+        <p>Want to try it out or show someone how it works — without touching your saved days?</p>
+        <button class="btn ghost" id="sampleBtn">Try sample mode</button>
+      </div>
+      <div class="sample-banner hidden" id="sampleBanner" role="status">
+        <p><strong>Sample mode</strong> — try everything freely and show others how it works. Nothing you tap here is saved, and your real days are not touched.</p>
+        <button class="btn" id="exitSampleBtn">Exit sample mode</button>
+      </div>
+
+      <!-- Viewing a past day -->
+      <div class="view-bar hidden" id="viewBar">
+        <span id="viewBarText">Viewing a past day</span>
+        <button class="btn ghost small" id="backTodayBtn">← Back to today</button>
+      </div>
+
+      <!-- Learners' names -->
+      <section class="card" id="namesCard">
+        <h2>Who's learning?</h2>
+        <p class="hint">Enter both learners' names — they'll show on the arrival buttons, the summary, and your history. Saved on this device, so anyone you share this timer with can put in their own names.</p>
+        <div class="names-grid">
+          <div class="name-field">
+            <label for="name1Input">First learner</label>
+            <input type="text" id="name1Input" autocomplete="off" maxlength="40" />
+          </div>
+          <div class="name-field">
+            <label for="name2Input">Second learner</label>
+            <input type="text" id="name2Input" autocomplete="off" maxlength="40" />
+          </div>
+        </div>
+        <div class="names-actions">
+          <button class="btn" id="saveNamesBtn">Save names</button>
+        </div>
+        <p class="names-msg" id="namesMsg" role="status"></p>
+      </section>
+
+      <!-- Arrivals -->
+      <section class="card" id="arrivalCard">
+        <h2>Arrivals</h2>
+        <p class="hint">Tap your name when you walk in — or type the exact time if you came earlier.</p>
+        <div class="arrivals">
+          <div class="person">
+            <div class="name" id="name1Display">First learner</div>
+            <div class="status" id="mendelStatus">Not here yet</div>
+            <button class="btn now-btn" id="mendelNow">First learner arrived — now</button>
+            <div class="time-row">
+              <input type="time" id="mendelTime" aria-label="First learner arrival time" />
+              <button class="btn ghost" id="mendelSet">Set time</button>
+            </div>
+          </div>
+          <div class="person">
+            <div class="name" id="name2Display">Second learner</div>
+            <div class="status" id="zalmyStatus">Not here yet</div>
+            <button class="btn now-btn" id="zalmyNow">Second learner arrived — now</button>
+            <div class="time-row">
+              <input type="time" id="zalmyTime" aria-label="Second learner arrival time" />
+              <button class="btn ghost" id="zalmySet">Set time</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Start -->
+      <section class="card" id="startCard">
+        <h2>Start of learning</h2>
+        <p class="hint">Tap when the learning actually begins.</p>
+        <div class="start-row">
+          <div class="grow">
+            <button class="btn gold big" id="startNow">Start learning — now</button>
+            <div class="time-row">
+              <input type="time" id="startTime" aria-label="Learning start time" />
+              <button class="btn ghost" id="startSet">Set time</button>
+            </div>
+          </div>
+          <div class="start-state" id="startState">Not started yet</div>
+        </div>
+      </section>
+
+      <!-- Live seder -->
+      <section class="card" id="liveCard">
+        <div class="seder-clock">
+          <div class="big" id="sederClock">3:00:00</div>
+          <div class="cap" id="sederClockCap">left in the seder (until 2:00 PM)</div>
+        </div>
+        <div class="window-bar" aria-hidden="true">
+          <div class="track"><div class="elapsed" id="winElapsed"></div><div class="waste" id="winWaste"></div></div>
+          <div class="ends"><span>11:00 AM</span><span>2:00 PM</span></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="label">Learning</div><div class="value learn" id="statLearn">0:00</div></div>
+          <div class="stat"><div class="label">Time wasted</div><div class="value wasted" id="statWasted">0:00</div></div>
+          <div class="stat"><div class="label">Distractions</div><div class="value" id="statCount">0</div></div>
+          <div class="stat"><div class="label">Focus</div><div class="value" id="statFocus">—</div></div>
+        </div>
+        <div style="height:16px"></div>
+        <button class="btn distract" id="distractBtn" disabled>We got distracted</button>
+        <ul class="dist-list" id="distList"></ul>
+      </section>
+
+      <!-- End -->
+      <section class="card" id="endCard">
+        <div class="end-row" id="endRow">
+          <button class="btn ghost" id="endBtn">End seder — show summary</button>
+          <button class="btn ghost" id="reopenBtn" style="display:none">Reopen seder (ended by mistake)</button>
+          <button class="btn ghost" id="clearTodayBtn">Clear this day</button>
+        </div>
+        <div class="end-row hidden" id="clearConfirmRow">
+          <span class="confirm-text">Clear this day's times and distractions? This can't be undone.</span>
+          <button class="btn danger small" id="clearTodayYes">Yes, clear the day</button>
+          <button class="btn ghost small" id="clearTodayNo">Keep it</button>
+        </div>
+      </section>
+
+      <!-- Summary -->
+      <section class="card" id="summaryCard">
+        <h2 id="summaryTitle">Today's summary</h2>
+        <table class="sum-table" id="sumTable"></table>
+        <ul class="dist-list" id="sumDistList"></ul>
+        <div class="verdict" id="verdict"></div>
+        <label for="noteBox" style="font-weight:600; display:block; margin-bottom:8px;">A note for tomorrow</label>
+        <textarea id="noteBox" placeholder="What should we do better tomorrow?"></textarea>
+        <div style="height:14px"></div>
+        <div class="end-row">
+          <button class="btn" id="saveNoteBtn">Save note</button>
+          <button class="btn ghost" id="copyBtn">Copy summary</button>
+        </div>
+        <p class="fineprint" id="copyMsg" style="text-align:left; margin-top:10px;"></p>
+      </section>
+
+      <!-- Progress -->
+      <section class="card" id="progressCard">
+        <div class="card-head">
+          <div>
+            <h2 id="progressTitle">Progress — are we improving?</h2>
+            <p class="hint" style="margin-bottom:0;">Days are remembered on this tablet, in this browser — they stay here even after you close the page. Clearing the browser's data erases them.</p>
+          </div>
+          <span id="progressActions"></span>
+        </div>
+        <div class="end-row hidden" id="deleteConfirmRow" style="margin-top:12px;">
+          <span class="confirm-text">Delete all saved days? This can't be undone.</span>
+          <button class="btn danger small" id="deleteAllYes">Yes, delete everything</button>
+          <button class="btn ghost small" id="deleteAllNo">Keep my data</button>
+        </div>
+        <div id="progressBody"></div>
+      </section>
+    </div>
+
+    <!-- Distraction overlay -->
+    <div id="distractOverlay" role="alertdialog" aria-label="Off track timer">
+      <div class="off-label">Off track</div>
+      <div class="giant" id="giantClock">0:00</div>
+      <div class="total">Total wasted today: <b id="giantTotal">0:00</b></div>
+      <button id="backBtn">Back to learning</button>
+    </div>
+
+    <script>
+      (function () {
+        var SEDER_START_MIN = 11 * 60;        // 11:00 AM
+        var SEDER_END_MIN = 14 * 60;          // 2:00 PM
+        var STORE_KEY = 'chavrusa-timer-public-days-v1';
+        var NAMES_KEY = 'chavrusa-timer-public-names-v1';
+        var DEFAULT_NAMES = { name1: 'First learner', name2: 'Second learner' };
+
+        function loadNames() {
+          try {
+            var raw = localStorage.getItem(NAMES_KEY);
+            if (!raw) return { name1: DEFAULT_NAMES.name1, name2: DEFAULT_NAMES.name2 };
+            var parsed = JSON.parse(raw);
+            var n1 = parsed && typeof parsed.name1 === 'string' ? parsed.name1.trim() : '';
+            var n2 = parsed && typeof parsed.name2 === 'string' ? parsed.name2.trim() : '';
+            return {
+              name1: n1 || DEFAULT_NAMES.name1,
+              name2: n2 || DEFAULT_NAMES.name2
+            };
+          } catch (e) { return { name1: DEFAULT_NAMES.name1, name2: DEFAULT_NAMES.name2 }; }
+        }
+        var learnerNames = loadNames();
+        function name1() { return learnerNames.name1; }
+        function name2() { return learnerNames.name2; }
+        function persistNames() {
+          try { localStorage.setItem(NAMES_KEY, JSON.stringify(learnerNames)); } catch (e) {}
+        }
+
+        function $(id) { return document.getElementById(id); }
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+        // ---------- dates ----------
+        function localDateStr(d) {
+          return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        }
+        function todayStr() { return localDateStr(new Date()); }
+        function dateAtNoon(dateStr) {
+          var p = dateStr.split('-');
+          return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10), 12, 0, 0, 0);
+        }
+        function schedMs(dateStr, minutes) {
+          var d = dateAtNoon(dateStr);
+          d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+          return d.getTime();
+        }
+        function msFromTimeInput(dateStr, val) {
+          if (!val) return null;
+          var parts = val.split(':');
+          if (parts.length < 2) return null;
+          var d = dateAtNoon(dateStr);
+          d.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+          return d.getTime();
+        }
+        function fmtClock(ms) {
+          if (ms == null) return '—';
+          var d = new Date(ms), h = d.getHours(), m = d.getMinutes();
+          var ap = h >= 12 ? 'PM' : 'AM';
+          h = h % 12; if (h === 0) h = 12;
+          return h + ':' + pad(m) + ' ' + ap;
+        }
+        function fmtClockSecs(ms) {
+          var d = new Date(ms), h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+          var ap = h >= 12 ? 'PM' : 'AM';
+          h = h % 12; if (h === 0) h = 12;
+          return h + ':' + pad(m) + ':' + pad(s) + ' ' + ap;
+        }
+        // Duration: H:MM:SS when >= 1h, else M:SS
+        function fmtDur(ms) {
+          if (ms < 0) ms = 0;
+          var s = Math.floor(ms / 1000);
+          var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+          if (h > 0) return h + ':' + pad(m) + ':' + pad(sec);
+          return m + ':' + pad(sec);
+        }
+        function fmtDurWords(ms) {
+          var mins = Math.round(ms / 60000);
+          if (mins < 1) return 'under a minute';
+          if (mins === 1) return '1 minute';
+          if (mins < 60) return mins + ' minutes';
+          var h = Math.floor(mins / 60), m = mins % 60;
+          return h + (h === 1 ? ' hour' : ' hours') + (m ? ' ' + m + ' min' : '');
+        }
+        function fmtDateLong(dateStr) {
+          return dateAtNoon(dateStr).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+        }
+        function fmtDateShort(dateStr) {
+          return dateAtNoon(dateStr).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+        function fmtHebrew(dateStr) {
+          try {
+            return new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric' }).format(dateAtNoon(dateStr));
+          } catch (e) { return ''; }
+        }
+        function esc(s) {
+          return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // ---------- day records ----------
+        function blankDay(dateStr) {
+          return { date: dateStr, mendelArr: null, zalmyArr: null, start: null, end: null, distractions: [], note: '' };
+        }
+        function dayHasData(r) {
+          return !!(r.mendelArr || r.zalmyArr || r.start || r.end || r.distractions.length || (r.note && r.note.trim()));
+        }
+        function loadDays() {
+          try {
+            var raw = localStorage.getItem(STORE_KEY);
+            if (!raw) return {};
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return {};
+            var out = {};
+            for (var k in parsed) {
+              var r = parsed[k];
+              if (r && typeof r === 'object' && r.date) {
+                var b = blankDay(r.date);
+                b.mendelArr = typeof r.mendelArr === 'number' ? r.mendelArr : null;
+                b.zalmyArr = typeof r.zalmyArr === 'number' ? r.zalmyArr : null;
+                b.start = typeof r.start === 'number' ? r.start : null;
+                b.end = typeof r.end === 'number' ? r.end : null;
+                b.note = typeof r.note === 'string' ? r.note : '';
+                if (Array.isArray(r.distractions)) {
+                  for (var i = 0; i < r.distractions.length; i++) {
+                    var d = r.distractions[i];
+                    if (d && typeof d.start === 'number') {
+                      b.distractions.push({ start: d.start, end: typeof d.end === 'number' ? d.end : null });
+                    }
+                  }
+                }
+                out[r.date] = b;
+              }
+            }
+            return out;
+          } catch (e) { return {}; }
+        }
+
+        // ---------- sample data (browser-only, never saved) ----------
+        function samplePastDay(dateStr, mendelLate, zalmyLate, setupMin, distractionMins, note) {
+          var eleven = schedMs(dateStr, SEDER_START_MIN);
+          var mendelArr = eleven + mendelLate * 60000;
+          var zalmyArr = eleven + zalmyLate * 60000;
+          var started = Math.max(mendelArr, zalmyArr) + setupMin * 60000;
+          var startsMin = [42, 98, 138];
+          var distractions = [];
+          for (var i = 0; i < distractionMins.length; i++) {
+            var s = eleven + (startsMin[Math.min(i, startsMin.length - 1)]) * 60000;
+            distractions.push({ start: s, end: s + distractionMins[i] * 60000 });
+          }
+          var rec = blankDay(dateStr);
+          rec.mendelArr = mendelArr; rec.zalmyArr = zalmyArr;
+          rec.start = started; rec.end = schedMs(dateStr, SEDER_END_MIN);
+          rec.distractions = distractions; rec.note = note;
+          return rec;
+        }
+        function buildSampleDays() {
+          var today = todayStr();
+          function daysAgo(n) {
+            var d = dateAtNoon(today);
+            d.setDate(d.getDate() - n);
+            return localDateStr(d);
+          }
+          var map = {};
+          var list = [
+            blankDay(today),
+            samplePastDay(daysAgo(1), 4, 9, 6, [8, 5], 'Phone on the table kept pulling us off. Tomorrow it stays in the other room.'),
+            samplePastDay(daysAgo(2), 11, 6, 8, [14, 9, 6], ''),
+            samplePastDay(daysAgo(3), 2, 0, 5, [6], 'Started fast today — felt the difference.'),
+            samplePastDay(daysAgo(8), 14, 10, 9, [18, 12], ''),
+            samplePastDay(daysAgo(9), 7, 12, 7, [10, 15, 5], 'Too much schmoozing after the break.'),
+            samplePastDay(daysAgo(10), 5, 3, 6, [9, 7], '')
+          ];
+          for (var i = 0; i < list.length; i++) map[list[i].date] = list[i];
+          return map;
+        }
+
+        // ---------- state ----------
+        var realDays = loadDays();
+        var sampleDays = null;
+        var sampleMode = false;
+        var viewDate = todayStr();
+        var noteViewKey = null;   // which day/mode the note box currently shows
+
+        function daysMap() { return sampleMode ? sampleDays : realDays; }
+        function getDay(dateStr) {
+          var m = daysMap();
+          if (!m[dateStr]) m[dateStr] = blankDay(dateStr);
+          return m[dateStr];
+        }
+        function persist() {
+          if (sampleMode) return;
+          var clean = {};
+          for (var k in realDays) if (dayHasData(realDays[k])) clean[k] = realDays[k];
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(clean)); } catch (e) {}
+        }
+
+        // ---------- day math ----------
+        function currentDistraction(rec) {
+          for (var i = 0; i < rec.distractions.length; i++) {
+            if (!rec.distractions[i].end) return rec.distractions[i];
+          }
+          return null;
+        }
+        function wastedMs(rec, now) {
+          var cap = rec.end || now;
+          var total = 0;
+          for (var i = 0; i < rec.distractions.length; i++) {
+            var d = rec.distractions[i];
+            total += Math.max(0, (d.end || cap) - d.start);
+          }
+          return total;
+        }
+        function learningMs(rec, now) {
+          if (!rec.start) return null;
+          var endRef = rec.end || (rec.date === todayStr() ? now : schedMs(rec.date, SEDER_END_MIN));
+          return Math.max(0, (endRef - rec.start) - wastedMs(rec, now));
+        }
+        function lateMin(dateStr, arrMs) {
+          if (arrMs == null) return null;
+          return Math.round((arrMs - schedMs(dateStr, SEDER_START_MIN)) / 60000);
+        }
+        function dayStats(rec, now) {
+          var learn = learningMs(rec, now);
+          var waste = wastedMs(rec, now);
+          var focus = null;
+          if (learn != null && learn + waste > 0) focus = Math.round(100 * learn / (learn + waste));
+          return {
+            rec: rec, learn: learn, waste: waste, count: rec.distractions.length, focus: focus,
+            mendelLate: lateMin(rec.date, rec.mendelArr), zalmyLate: lateMin(rec.date, rec.zalmyArr)
+          };
+        }
+        function lateText(arrMs, dateStr) {
+          if (arrMs == null) return '';
+          var diffMin = lateMin(dateStr, arrMs);
+          if (diffMin > 0) return '<span class="late">' + diffMin + ' min late</span>';
+          if (diffMin < 0) return '<span class="ontime">' + Math.abs(diffMin) + ' min early</span>';
+          return '<span class="ontime">right on time</span>';
+        }
+        function lateSub(late) {
+          if (late == null) return 'not logged';
+          if (late > 0) return late + ' min after 11:00';
+          if (late < 0) return Math.abs(late) + ' min early — nice';
+          return 'right on time';
+        }
+
+        // Week = Sunday..Saturday (the week of Shabbos). Key is the Sunday date string.
+        function weekKey(dateStr) {
+          var d = dateAtNoon(dateStr);
+          d.setDate(d.getDate() - d.getDay());
+          return localDateStr(d);
+        }
+        function weekLabel(key) {
+          var start = dateAtNoon(key), end = dateAtNoon(key);
+          end.setDate(end.getDate() + 6);
+          var f = function (d) { return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
+          return 'Week of ' + f(start) + ' – ' + f(end);
+        }
+
+        // ---------- summary ----------
+        function bothArrivedMs(rec) {
+          if (rec.mendelArr && rec.zalmyArr) return Math.max(rec.mendelArr, rec.zalmyArr);
+          return rec.mendelArr || rec.zalmyArr || null;
+        }
+        function summaryRows(rec, st) {
+          function arrVal(arrMs, late) {
+            if (arrMs == null) return '—';
+            var v = fmtClock(arrMs);
+            if (late != null) {
+              if (late > 0) v += ' <span class="late">(' + late + ' min late)</span>';
+              else if (late < 0) v += ' <span class="ontime">(' + Math.abs(late) + ' min early)</span>';
+              else v += ' <span class="ontime">(on time)</span>';
+            }
+            return v;
+          }
+          return [
+            { label: esc(name1()) + ' arrived', value: arrVal(rec.mendelArr, st.mendelLate) },
+            { label: esc(name2()) + ' arrived', value: arrVal(rec.zalmyArr, st.zalmyLate) },
+            { label: 'Learning started', value: rec.start ? fmtClock(rec.start) : '—' },
+            { label: 'Seder ended', value: rec.end ? fmtClock(rec.end) : '—' },
+            { label: 'Real learning time', value: fmtDur(st.learn || 0), cls: 'row-learn' },
+            { label: 'Time wasted', value: fmtDur(st.waste), cls: 'row-waste' },
+            { label: 'Distractions', value: String(st.count), cls: 'row-waste' },
+            { label: 'Focus', value: st.focus != null ? st.focus + '%' : '—', cls: 'row-focus' }
+          ];
+        }
+        function verdictText(rec, st) {
+          var bits = [];
+          var startLate = rec.start ? Math.round((rec.start - schedMs(rec.date, SEDER_START_MIN)) / 60000) : null;
+          var both = bothArrivedMs(rec);
+          var waitMin = (rec.start && both) ? Math.round((rec.start - both) / 60000) : null;
+          if (startLate !== null) {
+            if (startLate <= 0) bits.push('You started on time — the seder began ' + (startLate === 0 ? 'right at 11:00' : Math.abs(startLate) + ' minutes early') + '.');
+            else bits.push('Learning began ' + startLate + ' minutes after 11:00.');
+          }
+          if (waitMin !== null && waitMin > 0 && startLate !== null && startLate > 0) {
+            bits.push('Of that, ' + waitMin + ' minute' + (waitMin === 1 ? '' : 's') + ' passed after you were both here before the learning started.');
+          }
+          if (st.count === 0) bits.push('No distractions at all — a clean seder.');
+          else bits.push('You went off track ' + st.count + (st.count === 1 ? ' time' : ' times') + ', losing ' + fmtDurWords(st.waste) + ' in total.');
+          bits.push('Real learning: ' + fmtDurWords(st.learn || 0) + (st.focus != null ? ' · Focus: ' + st.focus + '%' : '') + '.');
+          return bits.join(' ');
+        }
+        function summaryPlainText(rec, st) {
+          var heb = fmtHebrew(rec.date);
+          return 'Chavrusa seder — ' + fmtDateLong(rec.date) + (heb ? ' · ' + heb : '') + '\n' +
+            name1() + ' arrived: ' + (rec.mendelArr ? fmtClock(rec.mendelArr) : '—') + '\n' +
+            name2() + ' arrived: ' + (rec.zalmyArr ? fmtClock(rec.zalmyArr) : '—') + '\n' +
+            'Learning started: ' + (rec.start ? fmtClock(rec.start) : '—') + '\n' +
+            'Seder ended: ' + (rec.end ? fmtClock(rec.end) : '—') + '\n' +
+            'Real learning time: ' + fmtDur(st.learn || 0) + '\n' +
+            'Time wasted: ' + fmtDur(st.waste) + ' (' + st.count + ' distractions)\n' +
+            'Focus: ' + (st.focus != null ? st.focus + '%' : '—');
+        }
+
+        // ---------- progress ----------
+        function completedStats(now) {
+          var m = daysMap();
+          var out = [];
+          for (var k in m) {
+            if (m[k].start != null) out.push(dayStats(m[k], now));
+          }
+          out.sort(function (a, b) { return a.rec.date < b.rec.date ? 1 : -1; });
+          return out;
+        }
+        function avgOf(xs) {
+          if (!xs.length) return 0;
+          var t = 0; for (var i = 0; i < xs.length; i++) t += xs[i];
+          return t / xs.length;
+        }
+        function renderProgress(now) {
+          var stats = completedStats(now);
+          $('progressTitle').textContent = 'Progress — are we improving?' + (sampleMode ? ' (sample data)' : '');
+
+          // header action button
+          var act = '';
+          if (sampleMode) {
+            act = '<button class="btn ghost small" id="resetSampleBtn">Reset sample data</button>';
+          } else {
+            var any = false;
+            for (var k in realDays) if (dayHasData(realDays[k])) { any = true; break; }
+            if (any) act = '<button class="btn ghost small" id="deleteAllBtn">Delete all data — start fresh</button>';
+          }
+          $('progressActions').innerHTML = act;
+
+          if (!stats.length) {
+            $('progressBody').innerHTML = '<p class="empty-note">No completed days yet. Finish today\'s seder and this page will start tracking your averages — learning time, wasted time, and how each week compares to the last.</p>';
+            return;
+          }
+          var withLearn = [];
+          for (var i = 0; i < stats.length; i++) if (stats[i].learn != null) withLearn.push(stats[i]);
+          var aLearn = avgOf(withLearn.map(function (d) { return d.learn || 0; }));
+          var aWaste = avgOf(withLearn.map(function (d) { return d.waste; }));
+          var aCount = avgOf(withLearn.map(function (d) { return d.count; }));
+          var aFocus = avgOf(withLearn.map(function (d) { return d.focus || 0; }));
+
+          var html = '<div class="stats" style="margin-top:14px;">' +
+            '<div class="stat"><div class="label">Days tracked</div><div class="value">' + withLearn.length + '</div></div>' +
+            '<div class="stat"><div class="label">Avg learning / day</div><div class="value learn">' + fmtDur(aLearn) + '</div></div>' +
+            '<div class="stat"><div class="label">Avg wasted / day</div><div class="value wasted">' + fmtDur(aWaste) + '</div><div class="sub">' + aCount.toFixed(1) + ' distractions on average</div></div>' +
+            '<div class="stat"><div class="label">Avg focus</div><div class="value">' + Math.round(aFocus) + '%</div></div>' +
+            '</div>';
+
+          // Weekly averages
+          var byWeek = {};
+          var order = [];
+          for (var j = 0; j < withLearn.length; j++) {
+            var wk = weekKey(withLearn[j].rec.date);
+            if (!byWeek[wk]) { byWeek[wk] = []; order.push(wk); }
+            byWeek[wk].push(withLearn[j]);
+          }
+          order.sort().reverse();
+          var weeks = order.map(function (key) {
+            var days = byWeek[key];
+            return {
+              key: key, days: days.length,
+              avgLearn: avgOf(days.map(function (d) { return d.learn || 0; })),
+              avgWaste: avgOf(days.map(function (d) { return d.waste; })),
+              avgFocus: avgOf(days.map(function (d) { return d.focus || 0; }))
+            };
+          });
+          html += '<h3>Weekly averages</h3>';
+          for (var w = 0; w < weeks.length; w++) {
+            var cur = weeks[w], prev = weeks[w + 1];
+            var vline;
+            if (prev) {
+              var wasteDelta = cur.avgWaste - prev.avgWaste;
+              var learnDelta = cur.avgLearn - prev.avgLearn;
+              var parts = [];
+              if (wasteDelta < -30000) parts.push('<span class="good">▼ Wasting ' + fmtDurWords(Math.abs(wasteDelta)) + ' less than last week — improving</span>');
+              else if (wasteDelta > 30000) parts.push('<span class="bad">▲ Wasting ' + fmtDurWords(wasteDelta) + ' more than last week</span>');
+              else parts.push('<span style="color:var(--ink-soft)">About the same as last week</span>');
+              if (Math.abs(learnDelta) > 30000) {
+                parts.push('<span class="' + (learnDelta > 0 ? 'good' : 'bad') + '">' + (learnDelta > 0 ? '▲' : '▼') + ' Learning ' + fmtDurWords(Math.abs(learnDelta)) + ' ' + (learnDelta > 0 ? 'more' : 'less') + ' per day</span>');
+              }
+              vline = parts.join('<br />');
+            } else {
+              vline = '<span style="color:var(--ink-soft)">First week — the baseline</span>';
+            }
+            html += '<div class="week-row">' +
+              '<div><div class="wlabel">' + weekLabel(cur.key) + '</div><div class="wdays">' + cur.days + ' day' + (cur.days === 1 ? '' : 's') + ' learned</div></div>' +
+              '<div class="wnums"><span>Learning avg: <span class="mono">' + fmtDurWords(cur.avgLearn) + '</span></span>' +
+              '<span>Wasted avg: <span class="mono" style="color:var(--red-bright)">' + fmtDurWords(cur.avgWaste) + '</span></span>' +
+              '<span>Focus: <span class="mono">' + Math.round(cur.avgFocus) + '%</span></span></div>' +
+              '<div class="verdict-line">' + vline + '</div></div>';
+          }
+
+          // Day by day
+          html += '<h3>Day by day</h3><ul class="hist-list">';
+          for (var h = 0; h < stats.length; h++) {
+            var d = stats[h];
+            var sub = name1() + ' ' + fmtClock(d.rec.mendelArr) + ' · ' + name2() + ' ' + fmtClock(d.rec.zalmyArr) + ' · Started ' + fmtClock(d.rec.start);
+            if (d.mendelLate != null && d.mendelLate > 0) sub += ' · ' + name1() + ' ' + d.mendelLate + ' min late';
+            if (d.zalmyLate != null && d.zalmyLate > 0) sub += ' · ' + name2() + ' ' + d.zalmyLate + ' min late';
+            html += '<li><button type="button" class="hist" data-date="' + d.rec.date + '">' +
+              '<span><span class="hdate">' + fmtDateShort(d.rec.date) + '</span><br /><span class="hsub">' + esc(sub) + '</span></span>' +
+              '<span class="hnums"><span>Learned <span class="mono">' + fmtDurWords(d.learn || 0) + '</span></span>' +
+              '<span style="color:var(--red-bright)">Wasted <span class="mono">' + fmtDurWords(d.waste) + '</span></span>' +
+              '<span style="color:var(--ink-soft)">' + d.count + ' distraction' + (d.count === 1 ? '' : 's') + '</span>' +
+              (d.focus != null ? '<span class="mono">' + d.focus + '% focus</span>' : '') +
+              '<span class="focusbar" aria-hidden="true"><span style="width:' + (d.focus || 0) + '%"></span></span>' +
+              '</span></button>' +
+              (d.rec.note && d.rec.note.trim() ? '<div class="hist-note">“' + esc(d.rec.note.trim()) + '”</div>' : '') +
+              '</li>';
+          }
+          html += '</ul>';
+          $('progressBody').innerHTML = html;
+        }
+
+        // ---------- main render ----------
+        var endArmUntil = 0;
+
+        function render() {
+          var now = Date.now();
+          var today = todayStr();
+          if (viewDate > today) viewDate = today;
+          var isToday = viewDate === today;
+          var rec = getDay(viewDate);
+          var st = dayStats(rec, now);
+          var ended = rec.end != null;
+          var cur = currentDistraction(rec);
+
+          // Header
+          var heb = fmtHebrew(viewDate);
+          $('todayLine').textContent = fmtDateLong(viewDate) + (heb ? ' · ' + heb : '') + ' · 11:00 AM – 2:00 PM';
+          $('nowClock').textContent = fmtClockSecs(now);
+
+          // Learners' names (set in the "Who's learning?" card)
+          $('headerNames').textContent = name1() + ' & ' + name2();
+          $('name1Display').textContent = name1();
+          $('name2Display').textContent = name2();
+          $('mendelNow').textContent = name1() + ' arrived — now';
+          $('zalmyNow').textContent = name2() + ' arrived — now';
+          $('mendelTime').setAttribute('aria-label', name1() + ' arrival time');
+          $('zalmyTime').setAttribute('aria-label', name2() + ' arrival time');
+
+          // Sample bar
+          $('sampleRow').classList.toggle('hidden', sampleMode);
+          $('sampleBanner').classList.toggle('hidden', !sampleMode);
+
+          // View bar
+          $('viewBar').classList.toggle('hidden', isToday);
+          if (!isToday) $('viewBarText').innerHTML = 'Viewing <b>' + fmtDateShort(viewDate) + '</b> — tap a time below to correct it, or go back to today.';
+
+          // Arrivals
+          $('mendelStatus').innerHTML = rec.mendelArr
+            ? 'Arrived <b>' + fmtClock(rec.mendelArr) + '</b> · ' + lateText(rec.mendelArr, viewDate)
+            : 'Not here yet';
+          $('zalmyStatus').innerHTML = rec.zalmyArr
+            ? 'Arrived <b>' + fmtClock(rec.zalmyArr) + '</b> · ' + lateText(rec.zalmyArr, viewDate)
+            : 'Not here yet';
+          $('mendelNow').style.display = isToday ? '' : 'none';
+          $('zalmyNow').style.display = isToday ? '' : 'none';
+
+          // Start
+          if (rec.start) {
+            var lateM = Math.round((rec.start - schedMs(viewDate, SEDER_START_MIN)) / 60000);
+            var txt = 'Learning started <b>' + fmtClock(rec.start) + '</b>';
+            if (lateM > 0) txt += ' · <span class="late">' + lateM + ' min after 11:00</span>';
+            else if (lateM < 0) txt += ' · <span class="ontime">' + Math.abs(lateM) + ' min before 11:00</span>';
+            else txt += ' · <span class="ontime">right at 11:00</span>';
+            $('startState').innerHTML = txt;
+          } else {
+            $('startState').textContent = 'Not started yet';
+          }
+          $('startNow').style.display = isToday ? '' : 'none';
+
+          // Seder clock
+          var startMs = schedMs(viewDate, SEDER_START_MIN);
+          var endMs = schedMs(viewDate, SEDER_END_MIN);
+          var clockMs, cap;
+          if (!isToday) {
+            clockMs = rec.start ? (st.learn || 0) : 0;
+            cap = ended ? 'Seder ended at ' + fmtClock(rec.end) : (rec.start ? 'of real learning that day' : 'Learning never started that day');
+          } else if (ended) {
+            clockMs = 0; cap = 'Seder ended at ' + fmtClock(rec.end);
+          } else if (now < startMs) {
+            clockMs = endMs - startMs; cap = 'Seder begins at 11:00 AM · 3 hours of learning ahead';
+          } else if (now >= endMs) {
+            clockMs = 0; cap = 'Past 2:00 PM — time to wrap up';
+          } else {
+            clockMs = endMs - now; cap = 'left in the seder (until 2:00 PM)';
+          }
+          $('sederClock').textContent = fmtDur(clockMs);
+          $('sederClockCap').textContent = cap;
+
+          // Window progress bar
+          var ref = ended ? rec.end : (isToday ? now : endMs);
+          var pct = Math.min(100, Math.max(0, (ref - startMs) / (endMs - startMs) * 100));
+          var wastePct = (st.learn != null && (st.learn + st.waste) > 0) ? (st.waste / (endMs - startMs)) * 100 : 0;
+          $('winElapsed').style.width = pct + '%';
+          var wEl = $('winWaste');
+          wEl.style.left = Math.max(0, pct - wastePct) + '%';
+          wEl.style.width = wastePct + '%';
+
+          // Stats
+          $('statLearn').textContent = fmtDur(st.learn || 0);
+          $('statWasted').textContent = fmtDur(st.waste);
+          $('statCount').textContent = st.count;
+          $('statFocus').textContent = st.focus != null ? st.focus + '%' : '—';
+
+          // Distraction button + list
+          var dBtn = $('distractBtn');
+          if (!isToday) {
+            dBtn.style.display = 'none';
+          } else {
+            dBtn.style.display = '';
+            dBtn.disabled = !rec.start || ended || !!cur;
+          }
+          var html = '';
+          for (var i = 0; i < rec.distractions.length; i++) {
+            var d = rec.distractions[i];
+            html += '<li><span>Distraction ' + (i + 1) + ' · <span class="mono">' + fmtClock(d.start) +
+              (d.end ? ' – ' + fmtClock(d.end) : ' – …') + '</span></span>' +
+              '<span class="right"><span class="mono">' + fmtDur((d.end || (rec.end || now)) - d.start) + '</span>' +
+              '<button type="button" class="btn ghost small" data-mistake="' + i + '">Mistake</button></span></li>';
+          }
+          $('distList').innerHTML = html;
+
+          // End card
+          $('endBtn').style.display = (isToday && !ended) ? '' : 'none';
+          if (Date.now() > endArmUntil) $('endBtn').textContent = 'End seder — show summary';
+          $('reopenBtn').style.display = (isToday && ended) ? '' : 'none';
+          $('clearTodayBtn').style.display = dayHasData(rec) ? '' : 'none';
+
+          // Summary
+          if (ended) {
+            $('summaryCard').classList.add('on');
+            $('summaryTitle').textContent = isToday ? "Today's summary" : 'Summary — ' + fmtDateShort(viewDate);
+            var rows = summaryRows(rec, st);
+            var t = '';
+            for (var r = 0; r < rows.length; r++) {
+              t += '<tr' + (rows[r].cls ? ' class="' + rows[r].cls + '"' : '') + '><th scope="row">' + rows[r].label + '</th><td>' + rows[r].value + '</td></tr>';
+            }
+            $('sumTable').innerHTML = t;
+            var dhtml = '';
+            for (var j = 0; j < rec.distractions.length; j++) {
+              var dd = rec.distractions[j];
+              dhtml += '<li><span>Distraction ' + (j + 1) + ' · <span class="mono">' + fmtClock(dd.start) + ' – ' + fmtClock(dd.end) +
+                '</span></span><span class="mono">' + fmtDur(dd.end - dd.start) + '</span></li>';
+            }
+            $('sumDistList').innerHTML = dhtml;
+            $('verdict').textContent = verdictText(rec, st);
+            var key = (sampleMode ? 's' : 'r') + '|' + viewDate;
+            if (noteViewKey !== key) {
+              noteViewKey = key;
+              $('noteBox').value = rec.note || '';
+              $('copyMsg').textContent = '';
+            }
+          } else {
+            $('summaryCard').classList.remove('on');
+            noteViewKey = null;
+          }
+
+          renderProgress(now);
+
+          // Overlay (today only)
+          if (cur && !ended && isToday) {
+            $('distractOverlay').classList.add('on');
+            $('giantClock').textContent = fmtDur(now - cur.start);
+            $('giantTotal').textContent = fmtDur(st.waste);
+          } else {
+            $('distractOverlay').classList.remove('on');
+          }
+        }
+
+        function changed() { persist(); render(); }
+        function endCurrentDistraction(rec, at) {
+          var cur = currentDistraction(rec);
+          if (cur) cur.end = at;
+        }
+        function viewDay(dateStr) {
+          viewDate = dateStr;
+          endArmUntil = 0;
+          $('deleteConfirmRow').classList.add('hidden');
+          $('clearConfirmRow').classList.add('hidden');
+          $('endRow').classList.remove('hidden');
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---- Sample mode ----
+        $('sampleBtn').addEventListener('click', function () {
+          sampleDays = buildSampleDays();
+          sampleMode = true;
+          viewDay(todayStr());
+        });
+        $('exitSampleBtn').addEventListener('click', function () {
+          sampleMode = false;
+          sampleDays = null;
+          viewDay(todayStr());
+        });
+
+        // ---- Back to today ----
+        $('backTodayBtn').addEventListener('click', function () { viewDay(todayStr()); });
+
+        // ---- Learners' names ----
+        $('name1Input').value = learnerNames.name1;
+        $('name2Input').value = learnerNames.name2;
+        $('saveNamesBtn').addEventListener('click', function () {
+          var n1 = $('name1Input').value.trim();
+          var n2 = $('name2Input').value.trim();
+          if (!n1 || !n2) {
+            $('namesMsg').textContent = 'Please enter both names, then tap Save names.';
+            return;
+          }
+          learnerNames = { name1: n1, name2: n2 };
+          $('name1Input').value = n1;
+          $('name2Input').value = n2;
+          persistNames();
+          $('namesMsg').textContent = 'Saved — the timer now uses ' + n1 + ' & ' + n2 + '.';
+          render();
+        });
+
+        // ---- Arrivals ----
+        $('mendelNow').addEventListener('click', function () { getDay(viewDate).mendelArr = Date.now(); changed(); });
+        $('zalmyNow').addEventListener('click', function () { getDay(viewDate).zalmyArr = Date.now(); changed(); });
+        $('mendelSet').addEventListener('click', function () {
+          var ms = msFromTimeInput(viewDate, $('mendelTime').value);
+          if (ms != null) { getDay(viewDate).mendelArr = ms; changed(); }
+        });
+        $('zalmySet').addEventListener('click', function () {
+          var ms = msFromTimeInput(viewDate, $('zalmyTime').value);
+          if (ms != null) { getDay(viewDate).zalmyArr = ms; changed(); }
+        });
+
+        // ---- Start ----
+        $('startNow').addEventListener('click', function () {
+          var rec = getDay(viewDate);
+          if (!rec.start) rec.start = Date.now();
+          changed();
+        });
+        $('startSet').addEventListener('click', function () {
+          var ms = msFromTimeInput(viewDate, $('startTime').value);
+          if (ms != null) { getDay(viewDate).start = ms; changed(); }
+        });
+
+        // ---- Distraction ----
+        $('distractBtn').addEventListener('click', function () {
+          var rec = getDay(viewDate);
+          if (!rec.start || rec.end || currentDistraction(rec)) return;
+          rec.distractions.push({ start: Date.now(), end: null });
+          changed();
+        });
+        $('backBtn').addEventListener('click', function () {
+          var rec = getDay(viewDate);
+          endCurrentDistraction(rec, Date.now());
+          changed();
+        });
+        $('distList').addEventListener('click', function (ev) {
+          var btn = ev.target.closest ? ev.target.closest('[data-mistake]') : null;
+          if (!btn) return;
+          var idx = parseInt(btn.getAttribute('data-mistake'), 10);
+          var rec = getDay(viewDate);
+          if (idx >= 0 && idx < rec.distractions.length) {
+            rec.distractions.splice(idx, 1);
+            changed();
+          }
+        });
+
+        // ---- End / reopen / clear day ----
+        $('endBtn').addEventListener('click', function () {
+          var rec = getDay(viewDate);
+          if (!rec.start) {
+            this.textContent = 'Start learning first — then end the seder';
+            endArmUntil = Date.now() + 2200;
+            var btn = this;
+            setTimeout(function () { btn.textContent = 'End seder — show summary'; }, 2300);
+            return;
+          }
+          if (Date.now() > endArmUntil) {
+            endArmUntil = Date.now() + 4000;
+            this.textContent = 'Tap again to end the seder';
+            return;
+          }
+          endArmUntil = 0;
+          var now = Date.now();
+          endCurrentDistraction(rec, now);
+          rec.end = now;
+          changed();
+          $('summaryCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        $('reopenBtn').addEventListener('click', function () {
+          getDay(viewDate).end = null;
+          changed();
+        });
+        $('clearTodayBtn').addEventListener('click', function () {
+          $('endRow').classList.add('hidden');
+          $('clearConfirmRow').classList.remove('hidden');
+        });
+        $('clearTodayNo').addEventListener('click', function () {
+          $('clearConfirmRow').classList.add('hidden');
+          $('endRow').classList.remove('hidden');
+        });
+        $('clearTodayYes').addEventListener('click', function () {
+          var fresh = blankDay(viewDate);
+          daysMap()[viewDate] = fresh;
+          $('mendelTime').value = ''; $('zalmyTime').value = ''; $('startTime').value = '';
+          $('clearConfirmRow').classList.add('hidden');
+          $('endRow').classList.remove('hidden');
+          changed();
+        });
+
+        // ---- Note + copy ----
+        $('saveNoteBtn').addEventListener('click', function () {
+          var rec = getDay(viewDate);
+          rec.note = $('noteBox').value;
+          persist();
+          $('copyMsg').textContent = sampleMode ? 'Note saved in the sample day.' : 'Note saved with this day.';
+          render();
+        });
+        $('copyBtn').addEventListener('click', function () {
+          var rec = getDay(viewDate);
+          var st = dayStats(rec, Date.now());
+          var text = summaryPlainText(rec, st);
+          var note = $('noteBox').value.trim();
+          if (note) text += '\nNote for tomorrow: ' + note;
+          function done(ok) { $('copyMsg').textContent = ok ? 'Summary copied — paste it wherever you want to keep it.' : 'Copy did not work here — the summary above is on screen to read or screenshot.'; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+          } else { done(false); }
+        });
+
+        // ---- Progress actions (delegated; buttons re-render) ----
+        $('progressCard').addEventListener('click', function (ev) {
+          var t = ev.target;
+          var hist = t.closest ? t.closest('[data-date]') : null;
+          if (hist) { viewDay(hist.getAttribute('data-date')); return; }
+          if (t.id === 'resetSampleBtn') {
+            sampleDays = buildSampleDays();
+            viewDay(todayStr());
+            return;
+          }
+          if (t.id === 'deleteAllBtn') {
+            $('deleteConfirmRow').classList.remove('hidden');
+            return;
+          }
+        });
+        $('deleteAllNo').addEventListener('click', function () {
+          $('deleteConfirmRow').classList.add('hidden');
+        });
+        $('deleteAllYes').addEventListener('click', function () {
+          realDays = {};
+          try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+          $('deleteConfirmRow').classList.add('hidden');
+          viewDay(todayStr());
+        });
+
+        // ---------- Keep the screen on ----------
+        // Holds a screen wake lock for as long as this page is open and in
+        // front, so the tablet doesn't go dark in the middle of the seder.
+        // The lock is released by the browser when the page is hidden
+        // (another app, tab switch, screen manually turned off), so it is
+        // re-requested every time the page becomes visible again, and also
+        // on any tap (some browsers only grant it after an interaction).
+        var wakeLock = null;
+        var wakeLockBusy = false;
+        function renderWakeState() {
+          var el = $('wakeState'), txt = $('wakeStateText');
+          if (!('wakeLock' in navigator)) {
+            el.classList.remove('on');
+            txt.textContent = 'This browser can’t keep the screen on by itself — lengthen the screen timeout in the tablet’s settings.';
+            return;
+          }
+          if (wakeLock) {
+            el.classList.add('on');
+            txt.textContent = 'Screen stays on while the timer is open';
+          } else {
+            el.classList.remove('on');
+            txt.textContent = 'Screen lock is off — tap anywhere to turn it back on';
+          }
+        }
+        function requestWakeLock() {
+          if (!('wakeLock' in navigator)) { renderWakeState(); return; }
+          if (wakeLock || wakeLockBusy || document.hidden) return;
+          wakeLockBusy = true;
+          navigator.wakeLock.request('screen').then(function (lock) {
+            wakeLockBusy = false;
+            wakeLock = lock;
+            lock.addEventListener('release', function () {
+              if (wakeLock === lock) wakeLock = null;
+              renderWakeState();
+            });
+            renderWakeState();
+          }).catch(function () {
+            wakeLockBusy = false;
+            renderWakeState();
+          });
+        }
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) requestWakeLock();
+        });
+        document.addEventListener('pointerdown', function () { requestWakeLock(); });
+        requestWakeLock();
+        renderWakeState();
+
+        render();
+        setInterval(render, 250);
+      })();
+    </script>
+  </body>
+</html>
