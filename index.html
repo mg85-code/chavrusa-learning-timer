@@ -1787,15 +1787,15 @@
       window.FB_CONFIG = {apiKey: "AIzaSyCOf7YXC2Zi10BxPcRpS0zZ8Q1uPuqmCAc", authDomain: "learning-tracker-ca12f.firebaseapp.com", projectId: "learning-tracker-ca12f", storageBucket: "learning-tracker-ca12f.firebasestorage.app", messagingSenderId: "823203705737", appId: "1:823203705737:web:0fa13036537fd34521a758"};
     </script>
     <script>
-      // Optional cloud sync: names, schedule and days in timerUsers/{uid}.
-      // Local-first: the timer works fully signed out. On sign-in, the newer
-      // of (local, cloud) wins; while signed in, every change is pushed
-      // (debounced) and remote changes are applied live. Sample mode never
-      // reads or writes synced data.
+      // Optional cloud sync: names, schedule and days: timerUsers/{uid}.
+      // Local-first: everything works signed out. The account buttons and
+      // the sync hook are wired immediately; the Firebase modules load in
+      // the background and switch sync on when they arrive.
       (function () {
         if (!window.FB_CONFIG) { window.TSYNC = { on: false }; return; }
         var V = '10.12.2', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
         window.TSYNC = { on: true, user: null, status: '' };
+        var FB = null, ref = null;
         function $(id) { return document.getElementById(id); }
         function msg(t) { var m = $('acctMsg'); if (m) m.textContent = t || ''; }
         function status(t) {
@@ -1806,7 +1806,7 @@
         function encode(state, updatedMs) {
           return {
             data: JSON.stringify(state),
-            name: state && state.names ? (state.names.name1 || '') : '',
+            name: (state && state.names && state.names.name1) || '',
             updated: updatedMs
           };
         }
@@ -1824,6 +1824,53 @@
           inn.classList.toggle('hidden', !u);
           if (u) $('acctWho').textContent = 'Signed in as ' + (u.displayName ? u.displayName + ' · ' : '') + (u.email || '');
         }
+        var timer = null;
+        function push() {
+          if (!FB || !ref || !FB.auth.currentUser) return;
+          if (window.TIMER_sampleActive && window.TIMER_sampleActive()) return;
+          var state = window.TIMER_getState();
+          if (!state) return;
+          var ms = Date.now();
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            FB.F.setDoc(ref, encode(state, ms)).then(function () {
+              window.TIMER_setLocalUpdated(ms);
+              status('Synced');
+            }).catch(function () { status('Offline, will retry'); });
+          }, 600);
+        }
+        window.TIMER_onLocalChange = push;
+        function needFb() {
+          if (FB) return false;
+          msg('Still connecting. Please try again in a moment.');
+          return true;
+        }
+        $('acctSignIn').addEventListener('click', function () {
+          if (needFb()) return;
+          msg('');
+          FB.A.signInWithEmailAndPassword(FB.auth, $('acctEmail').value.trim(), $('acctPass').value)
+            .catch(function (e) { msg(cleanErr(e)); });
+        });
+        $('acctSignUp').addEventListener('click', function () {
+          if (needFb()) return;
+          msg('');
+          var n = $('acctName').value.trim();
+          FB.A.createUserWithEmailAndPassword(FB.auth, $('acctEmail').value.trim(), $('acctPass').value)
+            .then(function (c) {
+              if (n) { try { FB.A.updateProfile(c.user, { displayName: n }); } catch (e) {} }
+            })
+            .catch(function (e) { msg(cleanErr(e)); });
+        });
+        $('acctForgot').addEventListener('click', function () {
+          if (needFb()) return;
+          var em = $('acctEmail').value.trim();
+          if (!em) { msg('Type your email above first, then tap Forgot password.'); return; }
+          FB.A.sendPasswordResetEmail(FB.auth, em)
+            .then(function () { msg('Reset email sent.'); })
+            .catch(function (e) { msg(cleanErr(e)); });
+        });
+        $('acctSignOut').addEventListener('click', function () { if (FB) FB.A.signOut(FB.auth); });
+        renderAcct();
         (async function () {
           try {
             var mods = await Promise.all([
@@ -1834,61 +1881,21 @@
             var app = mods[0].initializeApp(window.FB_CONFIG);
             var A = mods[1], F = mods[2];
             var auth = A.getAuth(app), db = F.getFirestore(app);
-            var ref = null, timer = null;
-            function push() {
-              if (!ref || !auth.currentUser) return;
-              if (window.TIMER_sampleActive && window.TIMER_sampleActive()) return;
-              var state = window.TIMER_getState ? window.TIMER_getState() : null;
-              if (!state) return;
-              var ms = Date.now();
-              clearTimeout(timer);
-              timer = setTimeout(function () {
-                F.setDoc(ref, encode(state, ms)).then(function () {
-                  if (window.TIMER_setLocalUpdated) window.TIMER_setLocalUpdated(ms);
-                  status('Synced');
-                }).catch(function () { status('Offline, will retry'); });
-              }, 600);
-            }
-            window.TIMER_onLocalChange = push;
-            $('acctSignIn').addEventListener('click', function () {
-              msg('');
-              A.signInWithEmailAndPassword(auth, $('acctEmail').value.trim(), $('acctPass').value)
-                .catch(function (e) { msg(cleanErr(e)); });
-            });
-            $('acctSignUp').addEventListener('click', function () {
-              msg('');
-              var n = $('acctName').value.trim();
-              A.createUserWithEmailAndPassword(auth, $('acctEmail').value.trim(), $('acctPass').value)
-                .then(function (c) {
-                  if (n) { try { A.updateProfile(c.user, { displayName: n }); } catch (e) {} }
-                })
-                .catch(function (e) { msg(cleanErr(e)); });
-            });
-            $('acctForgot').addEventListener('click', function () {
-              var em = $('acctEmail').value.trim();
-              if (!em) { msg('Type your email above first, then tap Forgot password.'); return; }
-              A.sendPasswordResetEmail(auth, em)
-                .then(function () { msg('Reset email sent.'); })
-                .catch(function (e) { msg(cleanErr(e)); });
-            });
-            $('acctSignOut').addEventListener('click', function () { A.signOut(auth); });
+            FB = { A: A, F: F, auth: auth, db: db };
             A.onAuthStateChanged(auth, async function (u) {
               window.TSYNC.user = u;
               renderAcct();
               if (!u) { ref = null; status(''); return; }
-              status('Syncing…');
+              status('Syncing\u2026');
               ref = F.doc(db, 'timerUsers', u.uid);
               try {
                 var snap = await F.getDoc(ref);
                 if (snap.exists()) {
                   var d = snap.data();
-                  var localMs = window.TIMER_localUpdated ? window.TIMER_localUpdated() : 0;
-                  if (decide(localMs, d.updated || 0) === 'pull') {
+                  if (decide(window.TIMER_localUpdated(), d.updated || 0) === 'pull') {
                     var st = decode(d);
-                    if (st && window.TIMER_setState) {
-                      window.TIMER_setState(st);
-                      if (window.TIMER_setLocalUpdated) window.TIMER_setLocalUpdated(d.updated || 0);
-                    }
+                    if (st) window.TIMER_setState(st);
+                    window.TIMER_setLocalUpdated(d.updated || 0);
                   }
                 }
               } catch (e) {}
@@ -1897,13 +1904,10 @@
                 if (!sn.exists() || sn.metadata.hasPendingWrites) return;
                 if (window.TIMER_sampleActive && window.TIMER_sampleActive()) return;
                 var d = sn.data();
-                var localMs = window.TIMER_localUpdated ? window.TIMER_localUpdated() : 0;
-                if ((d.updated || 0) > localMs) {
+                if ((d.updated || 0) > window.TIMER_localUpdated()) {
                   var st = decode(d);
-                  if (st && window.TIMER_setState) {
-                    window.TIMER_setState(st);
-                    if (window.TIMER_setLocalUpdated) window.TIMER_setLocalUpdated(d.updated || 0);
-                  }
+                  if (st) window.TIMER_setState(st);
+                  window.TIMER_setLocalUpdated(d.updated || 0);
                 }
               });
             });
