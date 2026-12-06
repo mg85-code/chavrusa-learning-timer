@@ -360,16 +360,16 @@
         background: var(--panel); color: var(--ink); font-size: 1.05rem;
       }
       .radio-row { display: flex; gap: 8px; flex-wrap: wrap; }
-      .seder-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+      .seder-tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 2px; }
       .seder-tabs button {
-        flex: 1 1 0; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
+        flex: 1 0 auto; min-width: 108px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
         border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 1.02rem;
         box-shadow: var(--shadow); cursor: pointer;
       }
       .seder-tabs button .sub2 { display: block; font-weight: 500; font-size: .85rem; color: var(--ink-soft); margin-top: 2px; }
       .seder-tabs button.active { background: var(--green); color: #fff; border-color: var(--green); }
       .seder-tabs button.active .sub2 { color: rgba(255, 255, 255, .85); }
-      .day-totals { text-align: center; color: var(--ink-soft); font-size: .98rem; margin-top: 14px; }
+      .day-totals { text-align: center; color: var(--ink-soft); font-size: .9rem; line-height: 1.55; margin-top: 14px; }
       .day-totals b { color: var(--ink); font-family: "IBM Plex Mono", ui-monospace, monospace; }
       .acct-input {
         width: 100%; min-height: 3rem; padding: 10px 12px;
@@ -380,6 +380,45 @@
         background: none; border: none; color: var(--gold); font-weight: 600;
         cursor: pointer; padding: 6px 2px; min-height: 0; text-decoration: underline;
       }
+      /* Sedorim count stepper */
+      .stepper { display: inline-flex; align-items: center; gap: 14px; }
+      .stepper button {
+        width: 2.9rem; height: 2.9rem; min-height: 2.9rem; border-radius: 50%;
+        border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
+        font-size: 1.4rem; line-height: 1; box-shadow: var(--shadow); cursor: pointer;
+      }
+      .stepper button:disabled { opacity: .4; cursor: not-allowed; }
+      .stepper .count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.35rem; font-weight: 700; min-width: 2ch; text-align: center; }
+      .stepper .count-label { font-size: .95rem; color: var(--ink-soft); }
+
+      /* Feedback chat (same pattern and storage as the Chitas builder) */
+      .tfchat { position: fixed; z-index: 60; display: none; flex-direction: column; background: var(--bg); inset: 0; }
+      .tfchat.show { display: flex; }
+      @media (min-width: 700px) { .tfchat { inset: auto 24px 24px auto; width: 400px; height: min(600px, calc(100vh - 48px)); border: 2px solid var(--gold); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.35); } }
+      .tfch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel); padding-top: calc(14px + env(safe-area-inset-top)); }
+      .tfch b { font-family: "Spectral", Georgia, serif; font-weight: 600; font-size: 1.25rem; display: block; color: var(--ink); }
+      .tfch small { color: var(--ink-soft); font-size: .8rem; }
+      .tfcx { border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); width: 40px; height: 40px; min-height: 40px; border-radius: 20px; font-size: 16px; padding: 0; display: grid; place-items: center; cursor: pointer; }
+      .tfmsgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+      .tbub { max-width: 82%; padding: 10px 13px; border-radius: 16px; font-size: .98rem; overflow-wrap: anywhere; }
+      .tbub.bot { background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 5px; align-self: flex-start; }
+      .tbub.me { background: var(--green); color: #fff; border-bottom-right-radius: 5px; align-self: flex-end; }
+      .tbub audio { display: block; margin-top: 6px; max-width: 200px; height: 34px; }
+      .tfcomposer { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
+      .tfinput { display: flex; align-items: flex-end; gap: 6px; background: var(--bg); border: 1.5px solid var(--gold); border-radius: 26px; padding: 4px 5px 4px 16px; }
+      .tfinput textarea { flex: 1; width: auto; border: 0; outline: 0; resize: none; font: inherit; font-size: 1rem; padding: 10px 0; max-height: 110px; min-height: 44px; background: transparent; color: var(--ink); }
+      .tfinput button { width: 42px; height: 42px; min-height: 0; border-radius: 50%; border: 0; display: grid; place-items: center; flex: none; padding: 0; cursor: pointer; }
+      .tfmic { background: var(--gold); color: #1d1a08; }
+      .tfmic.rec { background: var(--red-bright); color: #fff; }
+      .tfsend { background: var(--green); color: #fff; }
+      .trecbar { display: none; align-items: center; gap: 9px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 8px 11px; font-size: .88rem; margin-bottom: 8px; }
+      .trecbar.show { display: flex; }
+      .trecbar .dot { width: 9px; height: 9px; border-radius: 5px; background: var(--red-bright); flex: none; }
+      .trecbar audio { height: 32px; max-width: 170px; }
+      .trecbar .cx { margin-left: auto; background: none; border: 0; color: var(--red-bright); font-size: .85rem; min-height: 2rem; flex: none; cursor: pointer; }
+      .thp { position: absolute; left: -9999px; }
+      body.tfb-open { overflow: hidden; }
+      .panel-feedback { width: 100%; }
       .hidden { display: none !important; }
 
       /* Menu button, side panel, progress view */
@@ -461,11 +500,8 @@
 
 
 
-      <!-- Seder switcher (only with two sedorim) -->
-      <div class="seder-tabs hidden" id="sederTabs" role="tablist" aria-label="Choose a seder">
-        <button type="button" id="sederTab0">Seder 1</button>
-        <button type="button" id="sederTab1">Seder 2</button>
-      </div>
+      <!-- Seder switcher (only when the day has more than one seder) -->
+      <div class="seder-tabs hidden" id="sederTabs" role="tablist" aria-label="Choose a seder"></div>
 
       <!-- Arrivals -->
       <section class="card" id="arrivalCard">
@@ -637,31 +673,14 @@
         </div>
         <div class="name-field" style="margin-top:14px;">
           <label>Sedorim per day</label>
-          <div class="radio-row">
-            <label class="day-chip"><input type="radio" name="schedPer" id="schedPer1" value="1" /> One seder</label>
-            <label class="day-chip"><input type="radio" name="schedPer" id="schedPer2" value="2" /> Two sedorim</label>
+          <div class="stepper">
+            <button type="button" id="schedPerMinus" aria-label="Fewer sedorim">−</button>
+            <span class="count" id="schedPerCount">1</span>
+            <button type="button" id="schedPerPlus" aria-label="More sedorim">+</button>
+            <span class="count-label" id="schedPerLabel">seder a day</span>
           </div>
         </div>
-        <div class="sched-row">
-          <div class="name-field">
-            <label for="s1Start">Seder 1 starts</label>
-            <input type="time" id="s1Start" />
-          </div>
-          <div class="name-field">
-            <label for="s1End">Seder 1 ends</label>
-            <input type="time" id="s1End" />
-          </div>
-        </div>
-        <div class="sched-row hidden" id="s2Row">
-          <div class="name-field">
-            <label for="s2Start">Seder 2 starts</label>
-            <input type="time" id="s2Start" />
-          </div>
-          <div class="name-field">
-            <label for="s2End">Seder 2 ends</label>
-            <input type="time" id="s2End" />
-          </div>
-        </div>
+        <div id="schedRows"></div>
         <div class="names-actions">
           <button class="btn" id="saveScheduleBtn">Save schedule</button>
         </div>
@@ -702,7 +721,21 @@
           <button class="btn ghost" id="acctSignOut">Sign out</button>
         </div>
       </section>
+
+      <!-- Feedback -->
+      <button type="button" class="btn ghost progress-open panel-feedback" id="menuFeedbackBtn"><span>Feedback</span><span aria-hidden="true">›</span></button>
     </aside>
+
+    <!-- Feedback chat -->
+    <div class="tfchat" id="tfchat" role="dialog" aria-label="Feedback">
+      <div class="tfch"><div><b>Feedback</b><small>Goes straight to the developer</small></div><button type="button" class="tfcx" id="tfx" aria-label="Close feedback">✕</button></div>
+      <div class="tfmsgs" id="tchat"><div class="tbub bot">Hi! Tell me what you think of the Chavrusa Learning Timer, or what you wish it had. Tap the mic to leave a voice note.</div></div>
+      <div class="tfcomposer"><div class="trecbar" id="trecbar"></div><input class="thp" id="tfh" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="tfinput"><textarea id="tft" rows="1" maxlength="900" placeholder="Type your feedback" aria-label="Your feedback"></textarea>
+          <button type="button" class="tfsend" id="tfs" style="display:none" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+          <button type="button" class="tfmic" id="tfm" aria-label="Voice note" title="Voice note: tap to record, tap again to stop, then send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
+        </div></div>
+    </div>
 
     <!-- Distraction overlay -->
     <div id="distractOverlay" role="alertdialog" aria-label="Off track timer">
@@ -744,12 +777,18 @@
         }
 
         // ---------- schedule ----------
+        var MAX_SEDORIM = 6;
+        function defaultWindow(idx) {
+          if (idx === 0) return { start: SEDER_START_MIN, end: SEDER_END_MIN };
+          if (idx === 1) return { start: 15 * 60, end: 18 * 60 };
+          var st = 18 * 60 + (idx - 2) * 60;
+          return { start: st, end: st + 120 };
+        }
         function defaultSchedule() {
           return {
             days: [true, true, true, true, true, true],
             perDay: 1,
-            s1: { start: SEDER_START_MIN, end: SEDER_END_MIN },
-            s2: { start: 15 * 60, end: 18 * 60 }
+            sedorim: [defaultWindow(0)]
           };
         }
         function validWindow(w, fallback) {
@@ -765,9 +804,23 @@
           if (Array.isArray(raw.days)) {
             for (var i = 0; i < 6; i++) out.days[i] = raw.days[i] !== false;
           }
-          out.perDay = raw.perDay === 2 ? 2 : 1;
-          out.s1 = validWindow(raw.s1, d.s1);
-          out.s2 = validWindow(raw.s2, d.s2);
+          var list = null;
+          if (Array.isArray(raw.sedorim) && raw.sedorim.length) {
+            list = raw.sedorim;
+          } else if (raw.s1) {
+            // Schedules saved by earlier versions kept the windows in
+            // s1/s2 fields; carry them over unchanged.
+            list = [raw.s1];
+            if (raw.perDay === 2 && raw.s2) list.push(raw.s2);
+          }
+          var n = (typeof raw.perDay === 'number' && isFinite(raw.perDay)) ? Math.round(raw.perDay) : (list ? list.length : 1);
+          if (list) n = Math.max(n, Math.min(list.length, MAX_SEDORIM));
+          n = Math.max(1, Math.min(MAX_SEDORIM, n));
+          out.perDay = n;
+          out.sedorim = [];
+          for (var j = 0; j < n; j++) {
+            out.sedorim.push(validWindow(list && list[j], defaultWindow(j)));
+          }
           return out;
         }
         function loadSchedule() {
@@ -782,7 +835,11 @@
           try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); } catch (e) {}
           notifySync();
         }
-        function sederWindow(idx) { return idx === 1 ? schedule.s2 : schedule.s1; }
+        function sederWindow(idx) {
+          var list = schedule.sedorim || [];
+          if (idx >= 0 && idx < list.length) return list[idx];
+          return list.length ? list[list.length - 1] : defaultWindow(idx);
+        }
         function fmtMin(mins) {
           var h = Math.floor(mins / 60), m = mins % 60;
           var ap = h >= 12 ? 'PM' : 'AM';
@@ -968,7 +1025,7 @@
 
         // ---------- sample data (browser-only, never saved) ----------
         function samplePastDay(dateStr, mendelLate, zalmyLate, setupMin, distractionMins, note) {
-          var eleven = schedMs(dateStr, schedule.s1.start);
+          var eleven = schedMs(dateStr, schedule.sedorim[0].start);
           var mendelArr = eleven + mendelLate * 60000;
           var zalmyArr = eleven + zalmyLate * 60000;
           var started = Math.max(mendelArr, zalmyArr) + setupMin * 60000;
@@ -981,7 +1038,7 @@
           var rec = blankDay(dateStr);
           var ss = rec.sessions[0];
           ss.mendelArr = mendelArr; ss.zalmyArr = zalmyArr;
-          ss.start = started; ss.end = schedMs(dateStr, schedule.s1.end);
+          ss.start = started; ss.end = schedMs(dateStr, schedule.sedorim[0].end);
           ss.distractions = distractions; rec.note = note;
           return rec;
         }
@@ -1295,6 +1352,7 @@
 
         // ---------- main render ----------
         var endArmUntil = 0;
+        var lastTabsHtml = null;
 
         function render() {
           var now = Date.now();
@@ -1312,10 +1370,7 @@
 
           // Header
           var heb = fmtHebrew(viewDate);
-          var winTxt = fmtMin(schedule.s1.start) + ' – ' + fmtMin(schedule.s1.end);
-          if (schedule.perDay === 2) {
-            winTxt = 'Seder 1: ' + winTxt + ' · Seder 2: ' + fmtMin(schedule.s2.start) + ' – ' + fmtMin(schedule.s2.end);
-          }
+          var winTxt = fmtMin(schedule.sedorim[0].start) + ' – ' + fmtMin(schedule.sedorim[schedule.sedorim.length - 1].end);
           if (!isLearningDay(viewDate)) winTxt += ' · no seder scheduled today';
           $('todayLine').textContent = fmtDateLong(viewDate) + (heb ? ' · ' + heb : '') + ' · ' + winTxt;
           $('nowClock').textContent = fmtClockSecs(now);
@@ -1341,13 +1396,17 @@
           var showTabs = idxs.length > 1;
           $('sederTabs').classList.toggle('hidden', !showTabs);
           if (showTabs) {
-            for (var ti = 0; ti < 2; ti++) {
-              var tab = $('sederTab' + ti);
-              var tw = sederWindow(ti);
-              tab.innerHTML = 'Seder ' + (ti + 1) + (sessOf(rec, ti).end ? ' (done)' : '') +
-                '<span class="sub2">' + fmtMin(tw.start) + ' – ' + fmtMin(tw.end) + '</span>';
-              tab.classList.toggle('active', curSeder === ti);
+            var tabsHtml = '';
+            for (var ti = 0; ti < idxs.length; ti++) {
+              var tw = sederWindow(idxs[ti]);
+              tabsHtml += '<button type="button" role="tab" data-seder="' + idxs[ti] + '"' +
+                (curSeder === idxs[ti] ? ' class="active"' : '') + '>Seder ' + (idxs[ti] + 1) +
+                (sessOf(rec, idxs[ti]).end ? ' (done)' : '') +
+                '<span class="sub2">' + fmtMin(tw.start) + ' – ' + fmtMin(tw.end) + '</span></button>';
             }
+            if (tabsHtml !== lastTabsHtml) { $('sederTabs').innerHTML = tabsHtml; lastTabsHtml = tabsHtml; }
+          } else {
+            lastTabsHtml = null;
           }
 
           // Arrivals
@@ -1411,16 +1470,17 @@
           $('statCount').textContent = sst.count;
           $('statFocus').textContent = sst.focus != null ? sst.focus + '%' : '—';
 
-          // Day totals line (two sedorim only)
+          // Day totals: one compact line per seder, plus the day total
           var dtEl = $('dayTotals');
           if (idxs.length > 1) {
             dtEl.classList.remove('hidden');
-            var dparts = [];
+            var dlines = '';
             for (var di = 0; di < st.sessions.length; di++) {
-              dparts.push('Seder ' + (st.sessions[di].idx + 1) + ' learning <b>' + fmtDur(st.sessions[di].learn || 0) + '</b>');
+              dlines += '<div>Seder ' + (st.sessions[di].idx + 1) + ' learning <b>' + fmtDur(st.sessions[di].learn || 0) + '</b></div>';
             }
-            dparts.push('Day total <b>' + fmtDur(st.learn || 0) + '</b>');
-            dtEl.innerHTML = dparts.join(' · ');
+            dlines += '<div>Day total <b>' + fmtDur(st.learn || 0) + '</b>' +
+              (st.focus != null ? ' · focus <b>' + st.focus + '%</b>' : '') + '</div>';
+            dtEl.innerHTML = dlines;
           } else {
             dtEl.classList.add('hidden');
             dtEl.innerHTML = '';
@@ -1586,38 +1646,78 @@
         });
 
         // ---- Seder tabs ----
-        $('sederTab0').addEventListener('click', function () { curSeder = 0; render(); });
-        $('sederTab1').addEventListener('click', function () { curSeder = 1; render(); });
+        $('sederTabs').addEventListener('click', function (ev) {
+          var btn = ev.target.closest ? ev.target.closest('[data-seder]') : null;
+          if (!btn) return;
+          curSeder = parseInt(btn.getAttribute('data-seder'), 10) || 0;
+          render();
+        });
 
         // ---- Schedule ----
+        var schedCount = schedule.perDay;
+        function readSchedRows() {
+          // Whatever is currently typed into the visible rows, so changing
+          // the count does not lose edits.
+          var out = [];
+          for (var i = 0; i < MAX_SEDORIM; i++) {
+            var sEl = $('ss' + i), eEl = $('se' + i);
+            if (!sEl || !eEl) break;
+            out.push({ start: timeValToMin(sEl.value), end: timeValToMin(eEl.value) });
+          }
+          return out;
+        }
+        function buildSchedRows(windows) {
+          var html = '';
+          for (var i = 0; i < schedCount; i++) {
+            var w = windows[i] || defaultWindow(i);
+            html += '<div class="sched-row"><div class="name-field">' +
+              '<label for="ss' + i + '">Seder ' + (i + 1) + ' starts</label>' +
+              '<input type="time" id="ss' + i + '" value="' + (typeof w.start === 'number' ? minToTimeVal(w.start) : '') + '" /></div>' +
+              '<div class="name-field"><label for="se' + i + '">Seder ' + (i + 1) + ' ends</label>' +
+              '<input type="time" id="se' + i + '" value="' + (typeof w.end === 'number' ? minToTimeVal(w.end) : '') + '" /></div></div>';
+          }
+          $('schedRows').innerHTML = html;
+        }
+        function syncStepper() {
+          $('schedPerCount').textContent = String(schedCount);
+          $('schedPerLabel').textContent = schedCount === 1 ? 'seder a day' : 'sedorim a day';
+          $('schedPerMinus').disabled = schedCount <= 1;
+          $('schedPerPlus').disabled = schedCount >= MAX_SEDORIM;
+        }
         function renderScheduleInputs() {
           for (var i = 0; i < 6; i++) $('schedDay' + i).checked = schedule.days[i] !== false;
-          $('schedPer1').checked = schedule.perDay !== 2;
-          $('schedPer2').checked = schedule.perDay === 2;
-          $('s1Start').value = minToTimeVal(schedule.s1.start);
-          $('s1End').value = minToTimeVal(schedule.s1.end);
-          $('s2Start').value = minToTimeVal(schedule.s2.start);
-          $('s2End').value = minToTimeVal(schedule.s2.end);
-          $('s2Row').classList.toggle('hidden', schedule.perDay !== 2);
+          schedCount = schedule.perDay;
+          syncStepper();
+          buildSchedRows(schedule.sedorim);
         }
-        $('schedPer1').addEventListener('change', function () { $('s2Row').classList.add('hidden'); });
-        $('schedPer2').addEventListener('change', function () { $('s2Row').classList.remove('hidden'); });
+        function stepSedorim(delta) {
+          var typed = readSchedRows();
+          var next = Math.max(1, Math.min(MAX_SEDORIM, schedCount + delta));
+          if (next === schedCount) return;
+          schedCount = next;
+          syncStepper();
+          var wins = [];
+          for (var i = 0; i < schedCount; i++) {
+            wins.push(typed[i] && typed[i].start != null ? typed[i] : (schedule.sedorim[i] || defaultWindow(i)));
+          }
+          buildSchedRows(wins);
+        }
+        $('schedPerMinus').addEventListener('click', function () { stepSedorim(-1); });
+        $('schedPerPlus').addEventListener('click', function () { stepSedorim(1); });
         $('saveScheduleBtn').addEventListener('click', function () {
           var days = [];
           for (var i = 0; i < 6; i++) days.push($('schedDay' + i).checked);
-          var perDay = $('schedPer2').checked ? 2 : 1;
-          var n1 = { start: timeValToMin($('s1Start').value), end: timeValToMin($('s1End').value) };
-          var n2 = { start: timeValToMin($('s2Start').value), end: timeValToMin($('s2End').value) };
-          if (n1.start == null || n1.end == null || n1.end <= n1.start) {
-            $('scheduleMsg').textContent = 'Please give Seder 1 a start time and a later end time.';
-            return;
+          var wins = [];
+          for (var i = 0; i < schedCount; i++) {
+            var w = { start: timeValToMin($('ss' + i).value), end: timeValToMin($('se' + i).value) };
+            if (w.start == null || w.end == null || w.end <= w.start) {
+              $('scheduleMsg').textContent = 'Please give Seder ' + (i + 1) + ' a start time and a later end time.';
+              return;
+            }
+            wins.push(w);
           }
-          if (perDay === 2 && (n2.start == null || n2.end == null || n2.end <= n2.start)) {
-            $('scheduleMsg').textContent = 'Please give Seder 2 a start time and a later end time.';
-            return;
-          }
-          schedule = { days: days, perDay: perDay, s1: n1, s2: perDay === 2 ? n2 : schedule.s2 };
-          if (curSeder >= perDay) curSeder = 0;
+          schedule = { days: days, perDay: schedCount, sedorim: wins };
+          if (curSeder >= schedCount) curSeder = 0;
           persistSchedule();
           $('scheduleMsg').textContent = 'Schedule saved.';
           renderScheduleInputs();
@@ -2051,6 +2151,137 @@
             status('Sync unavailable on this device');
           }
         })();
+      })();
+    </script>
+    <script>
+      // Feedback chat: the same pattern and storage as the Chitas Booklet
+      // Builder and AI Finds. Messages land in the "feedback" collection of
+      // the My Apps project, where they appear in the feedback inbox of the
+      // My Apps dashboard. A second, separately named Firebase app ("ctfb")
+      // is used so it never clashes with the timer's own sync app.
+      (function () {
+        var FLAG_RE = /\b(fuck(?:ing|ed)?|shit(?:ty)?|bitch|asshole|bastard|dick|cunt|whore|slut|nazi|kike|retard(?:ed)?|scam|fraud|sucks|garbage|hate (?:this|it)|piece of junk)\b|\u05d6\u05d5\u05e0\u05d4|\u05e9\u05e8\u05de\u05d5\u05d8\u05d4|\u05d7\u05d0\u05e8\u05d4|\u05e9\u05de\u05d5\u05e7|\u05e7\u05d0\u05e7\u05e2/i;
+        function $(id) { return document.getElementById(id); }
+        function tfEsc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+        var fbRec = null, fbBlob = null, fbTimer = null, fbStream = null, fbChunks = [], fbSec = 0, fbSending = false, fbSampleNoted = false;
+        var CFG = {"projectId":"my-apps-33331","appId":"1:894812263925:web:2eadad69b340f4141efcbc","apiKey":"AIzaSyBOGMesB7arLJa3SxAsqnMeVs1LjyZmBsI","authDomain":"ai-finds.web.app"};
+        var fbp = null;
+        function fbInit() {
+          if (fbp) return fbp;
+          var B = "https://www.gstatic.com/firebasejs/10.12.0/";
+          fbp = Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]).then(function (m) {
+            var app = m[0].initializeApp(CFG, "ctfb");
+            return { U: m[1], F: m[2], auth: m[1].getAuth(app), db: m[2].getFirestore(app) };
+          });
+          fbp.catch(function () { fbp = null; });
+          return fbp;
+        }
+        function sampleOn() { return !!(window.TIMER_sampleActive && window.TIMER_sampleActive()); }
+        function buildFeedbackDoc(F, text, audio) {
+          var dc = { text: ("[Chavrusa Timer] " + text).slice(0, 1000), name: "", createdAt: F.serverTimestamp() };
+          if (audio) dc.audio = audio;
+          if (FLAG_RE.test(text)) dc.flagged = true;
+          return dc;
+        }
+        window.__ctfbTest = { buildDoc: buildFeedbackDoc };
+        function recUI() {
+          var bar = $("trecbar"), mic = $("tfm"); if (!bar) return;
+          if (fbRec) {
+            bar.className = "trecbar show";
+            bar.innerHTML = '<span class="dot"></span><span id="trecl">Recording… 0:00</span><button type="button" class="cx" id="trcx">Cancel</button>';
+            $("trcx").onclick = function () { recStop(true); };
+          } else if (fbBlob) {
+            bar.className = "trecbar show";
+            bar.innerHTML = '<b>Voice note ready</b><audio controls src="' + URL.createObjectURL(fbBlob) + '"></audio><button type="button" class="cx" id="trcx">Remove</button>';
+            $("trcx").onclick = function () { fbBlob = null; recUI(); syncBtns(); };
+          } else { bar.className = "trecbar"; bar.innerHTML = ""; }
+          if (mic) mic.classList.toggle("rec", !!fbRec);
+          syncBtns();
+        }
+        function syncBtns() {
+          var ft = $("tft"); if (!ft) return;
+          var has = !!ft.value.trim() || !!fbBlob;
+          $("tfs").style.display = has ? "grid" : "none";
+          $("tfm").style.display = has && !fbRec ? "none" : "grid";
+        }
+        function recStart() {
+          if (sampleOn()) { addBub("bot", "Sample mode is on, so feedback cannot be sent from here. Exit sample mode to send feedback."); return; }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") { addBub("bot", "Could not use the microphone"); return; }
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            fbStream = stream; fbChunks = []; fbSec = 0;
+            fbRec = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+            fbRec.ondataavailable = function (e) { if (e.data && e.data.size) fbChunks.push(e.data); };
+            fbRec.onstop = function () {
+              var t = fbRec && fbRec.mimeType, keep = fbRec && fbRec._keep;
+              fbRec = null; clearInterval(fbTimer);
+              if (fbStream) { fbStream.getTracks().forEach(function (x) { x.stop(); }); fbStream = null; }
+              if (keep) fbBlob = new Blob(fbChunks, { type: t || "audio/webm" });
+              recUI();
+            };
+            fbRec._keep = true; fbRec.start(); recUI();
+            fbTimer = setInterval(function () {
+              fbSec++; var e = $("trecl");
+              if (e) e.textContent = "Recording… " + Math.floor(fbSec / 60) + ":" + String(fbSec % 60).padStart(2, "0");
+              if (fbSec >= 90) recStop(false);
+            }, 1000);
+          }).catch(function () { fbRec = null; recUI(); addBub("bot", "Could not use the microphone"); });
+        }
+        function recStop(discard) {
+          if (fbRec && fbRec.state !== "inactive") { fbRec._keep = !discard; try { fbRec.stop(); } catch (e) {} }
+          else { clearInterval(fbTimer); if (discard && fbStream) { fbStream.getTracks().forEach(function (x) { x.stop(); }); fbStream = null; } fbRec = null; if (discard) recUI(); }
+        }
+        function blobUrl(b) { return new Promise(function (r, j) { var f = new FileReader(); f.onload = function () { r(f.result); }; f.onerror = j; f.readAsDataURL(b); }); }
+        function addBub(cls, html) { var ch = $("tchat"); ch.insertAdjacentHTML("beforeend", '<div class="tbub ' + cls + '">' + html + "</div>"); ch.scrollTop = ch.scrollHeight; }
+        function closeFb() {
+          recStop(true); fbBlob = null;
+          $("tfchat").classList.remove("show");
+          document.body.classList.remove("tfb-open");
+          if (!$("menuPanel").classList.contains("open") && !$("progressView").classList.contains("open")) document.body.style.overflow = "";
+        }
+        function openFb() {
+          var mc = $("menuClose"); if (mc) mc.click();
+          $("tfchat").classList.add("show");
+          document.body.classList.add("tfb-open");
+          if (sampleOn() && !fbSampleNoted) {
+            fbSampleNoted = true;
+            addBub("bot", "Sample mode is on, so feedback cannot be sent from here. Exit sample mode to send feedback.");
+          }
+          recUI();
+          $("tft").focus();
+        }
+        $("menuFeedbackBtn").addEventListener("click", openFb);
+        $("tfx").addEventListener("click", closeFb);
+        var ft = $("tft");
+        ft.addEventListener("input", function () { syncBtns(); ft.style.height = "auto"; ft.style.height = Math.min(ft.scrollHeight, 110) + "px"; });
+        ft.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("tfs").click(); } });
+        $("tfm").addEventListener("click", function () { if (fbRec) recStop(false); else recStart(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("tfchat").classList.contains("show")) closeFb(); });
+        $("tfs").addEventListener("click", function () {
+          if (fbSending) return;
+          if ($("tfh").value) { closeFb(); return; }
+          if (sampleOn()) { addBub("bot", "Sample mode is on, so feedback cannot be sent from here. Exit sample mode to send feedback."); return; }
+          fbSending = true;
+          Promise.resolve().then(function () { if (fbRec) { recStop(false); return new Promise(function (r) { setTimeout(r, 450); }); } }).then(function () {
+            var text = ft.value.trim().slice(0, 900);
+            if (!text && !fbBlob) { addBub("bot", "Write a message or record a voice note"); fbSending = false; return; }
+            var audio = null, tooBig = false;
+            return (fbBlob ? blobUrl(fbBlob).then(function (u) { if (u.length <= 700000) audio = u; else tooBig = true; }, function () {}) : Promise.resolve()).then(function () {
+              if (tooBig && !text) text = "[A voice note was too long to send]";
+              ft.value = ""; ft.style.height = "auto"; fbBlob = null; recUI();
+              addBub("me", (text ? tfEsc(text) : "🎤 Voice note") + (audio ? '<audio controls src="' + audio + '"></audio>' : ""));
+              return fbInit().then(function (x) {
+                return (x.auth.currentUser ? Promise.resolve() : x.U.signInAnonymously(x.auth)).then(function () {
+                  return x.F.addDoc(x.F.collection(x.db, "feedback"), buildFeedbackDoc(x.F, text, audio));
+                }).then(function () {
+                  try { x.F.setDoc(x.F.doc(x.db, "stats", "site"), { feedback: x.F.increment(1) }, { merge: true }).catch(function () {}); } catch (e) {}
+                });
+              }).then(function () {
+                setTimeout(function () { addBub("bot", "Got it, thank you."); }, 500);
+                if (tooBig) setTimeout(function () { addBub("bot", "The voice note was too long to attach, but your message still reached us."); }, 1100);
+              }, function () { addBub("bot", "Could not send. Please try again."); });
+            });
+          }).then(function () { fbSending = false; }, function () { fbSending = false; });
+        });
       })();
     </script>
   </body>
