@@ -63,6 +63,7 @@
       }
       header.top .sub { color: var(--ink-soft); font-size: 1rem; margin: 0; }
       header.top .sub strong { color: var(--ink); font-weight: 600; }
+      header.top .sub.dim { opacity: .75; font-size: .92rem; margin-top: 2px; }
       header.top .nowclock {
         font-family: "IBM Plex Mono", ui-monospace, monospace;
         color: var(--ink-soft); font-size: .95rem; margin: 6px 0 0;
@@ -101,10 +102,9 @@
 
       /* Sample mode */
       .sample-row {
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
         margin-bottom: 18px;
       }
-      .sample-row p { margin: 0; color: var(--ink-soft); font-size: .98rem; flex: 1 1 260px; }
       .sample-banner {
         border: 2px solid var(--gold); background: var(--gold-soft);
         border-radius: 14px; padding: 14px 18px; margin-bottom: 18px;
@@ -473,7 +473,8 @@
     <div class="wrap" id="mainWrap">
       <header class="top">
         <h1>Chavrusa Learning Timer</h1>
-        <p class="sub"><strong id="headerNames">First learner &amp; Second learner</strong> · Halacha seder · <span id="todayLine">11:00 AM – 2:00 PM</span></p>
+        <p class="sub"><strong id="headerNames">First learner &amp; Second learner</strong></p>
+        <p class="sub dim" id="todayLine">11:00 AM – 2:00 PM</p>
         <p class="nowclock" id="nowClock"></p>
         <p class="wakestate" id="wakeState"><span class="dot" aria-hidden="true"></span><span id="wakeStateText">Keeping the screen on…</span></p>
         <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" title="Menu">☰</button>
@@ -482,11 +483,10 @@
 
       <!-- Sample mode -->
       <div class="sample-row" id="sampleRow">
-        <p>Want to try it out or show someone how it works — without touching your saved days?</p>
         <button class="btn ghost" id="sampleBtn">Try sample mode</button>
       </div>
       <div class="sample-banner hidden" id="sampleBanner" role="status">
-        <p><strong>Sample mode</strong> — try everything freely and show others how it works. Nothing you tap here is saved, and your real days are not touched.</p>
+        <p><strong>Sample mode</strong> — nothing here is saved.</p>
         <button class="btn" id="exitSampleBtn">Exit sample mode</button>
       </div>
 
@@ -506,12 +506,11 @@
       <!-- Arrivals -->
       <section class="card" id="arrivalCard">
         <h2>Arrivals</h2>
-        <p class="hint">Tap your name when you walk in — or type the exact time if you came earlier.</p>
         <div class="arrivals">
           <div class="person">
             <div class="name" id="name1Display">First learner</div>
             <div class="status" id="mendelStatus">Not here yet</div>
-            <button class="btn now-btn" id="mendelNow">First learner arrived — now</button>
+            <button class="btn now-btn" id="mendelNow">Arrived — now</button>
             <div class="time-row">
               <input type="time" id="mendelTime" aria-label="First learner arrival time" />
               <button class="btn ghost" id="mendelSet">Set time</button>
@@ -520,7 +519,7 @@
           <div class="person">
             <div class="name" id="name2Display">Second learner</div>
             <div class="status" id="zalmyStatus">Not here yet</div>
-            <button class="btn now-btn" id="zalmyNow">Second learner arrived — now</button>
+            <button class="btn now-btn" id="zalmyNow">Arrived — now</button>
             <div class="time-row">
               <input type="time" id="zalmyTime" aria-label="Second learner arrival time" />
               <button class="btn ghost" id="zalmySet">Set time</button>
@@ -531,11 +530,10 @@
 
       <!-- Start -->
       <section class="card" id="startCard">
-        <h2>Start of learning</h2>
-        <p class="hint">Tap when the learning actually begins.</p>
+        <h2>Start</h2>
         <div class="start-row">
           <div class="grow">
-            <button class="btn gold big" id="startNow">Start learning — now</button>
+            <button class="btn gold big" id="startNow">Start — now</button>
             <div class="time-row">
               <input type="time" id="startTime" aria-label="Learning start time" />
               <button class="btn ghost" id="startSet">Set time</button>
@@ -570,8 +568,8 @@
       <!-- End -->
       <section class="card" id="endCard">
         <div class="end-row" id="endRow">
-          <button class="btn ghost" id="endBtn">End seder — show summary</button>
-          <button class="btn ghost" id="reopenBtn" style="display:none">Reopen seder (ended by mistake)</button>
+          <button class="btn ghost" id="endBtn">End seder</button>
+          <button class="btn ghost" id="reopenBtn" style="display:none">Reopen seder</button>
           <button class="btn ghost" id="clearTodayBtn">Clear this day</button>
         </div>
         <div class="end-row hidden" id="clearConfirmRow">
@@ -599,7 +597,7 @@
       </section>
 
       <!-- Progress opener -->
-      <button type="button" class="btn ghost progress-open" id="openProgressBtn"><span>Progress — are we improving?</span><span aria-hidden="true">›</span></button>
+      <button type="button" class="btn ghost progress-open" id="openProgressBtn"><span>Progress</span><span aria-hidden="true">›</span></button>
 
       <!-- Progress -->
       <div id="progressView">
@@ -610,8 +608,8 @@
       <section class="card" id="progressCard">
         <div class="card-head">
           <div>
-            <h2 id="progressTitle">Progress — are we improving?</h2>
-            <p class="hint" style="margin-bottom:0;">Days are remembered on this tablet, in this browser — they stay here even after you close the page. Clearing the browser's data erases them.</p>
+            <h2 id="progressTitle">Progress</h2>
+            <p class="hint" style="margin-bottom:0;">Days are saved on this device.</p>
           </div>
           <span id="progressActions"></span>
         </div>
@@ -639,7 +637,7 @@
       <!-- Learners' names -->
       <section class="card" id="namesCard">
         <h2>Who's learning?</h2>
-        <p class="hint">Enter both learners' names — they'll show on the arrival buttons, the summary, and your history. Saved on this device, so anyone you share this timer with can put in their own names.</p>
+        <p class="hint">Shown on arrivals, summary and history. Saved on this device.</p>
         <div class="names-grid">
           <div class="name-field">
             <label for="name1Input">First learner</label>
@@ -659,7 +657,7 @@
       <!-- Schedule -->
       <section class="card" id="scheduleCard">
         <h2>My schedule</h2>
-        <p class="hint">Your learning days, how many sedorim you have each day, and the hours of each seder. Saved on this device, and synced to your account when you sign in.</p>
+        <p class="hint">Saved on this device, synced when signed in.</p>
         <div class="name-field">
           <label>Learning days</label>
           <div class="days-grid">
@@ -691,7 +689,7 @@
       <section class="card" id="accountCard">
         <h2>Account</h2>
         <div id="acctOut">
-          <p class="hint">Sign in to back up your names, schedule and days, and to have them on your other devices too. The timer works fully without an account; until you sign in, everything stays on this device.</p>
+          <p class="hint">Back up and sync across devices. The timer works fully without an account.</p>
           <button class="btn gold" id="acctGoogle" type="button" style="width:100%;">Sign in with Google</button>
           <p class="hint" style="text-align:center; margin:12px 0 2px;">or</p>
           <div class="names-grid">
@@ -1369,18 +1367,18 @@
           var cur = currentDistraction(sess);
 
           // Header
-          var heb = fmtHebrew(viewDate);
+          var heb = fmtHebrew(viewDate).replace(/,? \d{4}$/, '');
           var winTxt = fmtMin(schedule.sedorim[0].start) + ' – ' + fmtMin(schedule.sedorim[schedule.sedorim.length - 1].end);
-          if (!isLearningDay(viewDate)) winTxt += ' · no seder scheduled today';
-          $('todayLine').textContent = fmtDateLong(viewDate) + (heb ? ' · ' + heb : '') + ' · ' + winTxt;
+          if (!isLearningDay(viewDate)) winTxt += ' · no seder today';
+          $('todayLine').textContent = fmtDateShort(viewDate) + (heb ? ' · ' + heb : '') + ' · ' + winTxt;
           $('nowClock').textContent = fmtClockSecs(now);
 
           // Learners' names (set in the "Who's learning?" card)
           $('headerNames').textContent = name1() + ' & ' + name2();
           $('name1Display').textContent = name1();
           $('name2Display').textContent = name2();
-          $('mendelNow').textContent = name1() + ' arrived — now';
-          $('zalmyNow').textContent = name2() + ' arrived — now';
+          $('mendelNow').textContent = 'Arrived — now';
+          $('zalmyNow').textContent = 'Arrived — now';
           $('mendelTime').setAttribute('aria-label', name1() + ' arrival time');
           $('zalmyTime').setAttribute('aria-label', name2() + ' arrival time');
 
@@ -1506,7 +1504,7 @@
 
           // End card
           $('endBtn').style.display = (isToday && !ended) ? '' : 'none';
-          if (Date.now() > endArmUntil) $('endBtn').textContent = 'End seder — show summary';
+          if (Date.now() > endArmUntil) $('endBtn').textContent = 'End seder';
           $('reopenBtn').style.display = (isToday && ended) ? '' : 'none';
           $('clearTodayBtn').style.display = dayHasData(rec) ? '' : 'none';
 
@@ -1811,7 +1809,7 @@
             this.textContent = 'Start learning first — then end the seder';
             endArmUntil = Date.now() + 2200;
             var btn = this;
-            setTimeout(function () { btn.textContent = 'End seder — show summary'; }, 2300);
+            setTimeout(function () { btn.textContent = 'End seder'; }, 2300);
             return;
           }
           if (Date.now() > endArmUntil) {
@@ -1957,10 +1955,10 @@
           }
           if (wakeLock) {
             el.classList.add('on');
-            txt.textContent = 'Screen stays on while the timer is open';
+            txt.textContent = 'Screen stays on';
           } else {
             el.classList.remove('on');
-            txt.textContent = 'Screen lock is off — tap anywhere to turn it back on';
+            txt.textContent = 'Screen lock off — tap anywhere';
           }
         }
         function requestWakeLock() {
